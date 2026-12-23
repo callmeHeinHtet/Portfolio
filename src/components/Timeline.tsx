@@ -8,9 +8,9 @@ const journey = [
 export default function Timeline() {
   return (
     <div id="journey">
-      <h3>My journey</h3>
+      <h3 data-toy="title" data-platform="">My journey</h3>
       <dl>{journey.map(([year, title, detail]) => (
-        <div key={year}>
+        <div data-toy="row" key={year}>
           <dt><time>{year}</time> {title}</dt>
           <dd>{detail}</dd>
         </div>

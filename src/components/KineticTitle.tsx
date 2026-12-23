@@ -1,18 +1,8 @@
-'use client'
-
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
-import { FiRefreshCw, FiZap } from 'react-icons/fi'
-
-type Physics = ReturnType<typeof import('./typePhysics').dropType>
-type Props = {
-  stage: RefObject<HTMLDivElement>
-  gravity: boolean
-  exit: () => void
-}
+import { useRef, type PointerEvent } from 'react'
 
 function word(text: string) {
   return Array.from(text, (char, i) => (
-    <span key={i} data-letter="" className={char === '.' ? 'period' : undefined}>{char}</span>
+    <span key={i} data-letter="" data-toy="letter" className={char === '.' ? 'period' : undefined}>{char}</span>
   ))
 }
 
@@ -29,39 +19,12 @@ function springBack(el: HTMLElement) {
   ], { duration: 480, easing: 'ease-out' })
 }
 
-export default function KineticTitle({ stage, gravity, exit }: Props) {
-  const physics = useRef<Physics>()
-  const toss = useRef<HTMLButtonElement>(null)
+export default function KineticTitle({ playing }: { playing: boolean }) {
   const drag = useRef<{ el: HTMLElement; x: number; y: number; pointer: number }>()
-  const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    if (ready && document.activeElement?.matches('.tools button:focus-visible')) {
-      toss.current?.focus({ preventScroll: true })
-    }
-  }, [ready])
-
-  useEffect(() => {
-    if (!gravity) return
-    let active = true
-    setFailed(false)
-    import('./typePhysics').then(({ dropType }) => {
-      if (!active || !stage.current) return
-      physics.current = dropType(stage.current)
-      setReady(true)
-    }).catch(() => { if (active) setFailed(true) })
-    return () => {
-      active = false
-      physics.current?.stop()
-      physics.current = undefined
-      setReady(false)
-    }
-  }, [stage, gravity])
 
   function grab(event: PointerEvent) {
     const el = event.target
-    if (drag.current || gravity || event.button !== 0 || !(el instanceof HTMLElement) || !el.hasAttribute('data-letter')) return
+    if (drag.current || playing || event.button !== 0 || !(el instanceof HTMLElement) || !el.hasAttribute('data-letter')) return
     el.getAnimations().forEach(a => a.cancel())
     el.setPointerCapture(event.pointerId)
     el.setAttribute('data-grabbed', '')
@@ -92,16 +55,6 @@ export default function KineticTitle({ stage, gravity, exit }: Props) {
           </svg>
         </span>
       </h1>
-      {gravity && ready && (
-        <div className="type-controls">
-          <p>Throw the letters!</p>
-          <div>
-            <button type="button" ref={toss} onClick={() => physics.current?.launch()}><FiZap aria-hidden /> Toss again</button>
-            <button type="button" onClick={exit}><FiRefreshCw aria-hidden /> Rebuild</button>
-          </div>
-        </div>
-      )}
-      {gravity && failed && <button className="physics-error" onClick={exit}>Gravity couldn’t load. Return to Move.</button>}
     </div>
   )
 }

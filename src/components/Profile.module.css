@@ -13,6 +13,18 @@
 }
 .profile p a { text-decoration: underline; text-underline-offset: 3px; }
 .profile a:hover { color: var(--blue); }
+.profile h2, .more h3, .connect h2 { width: fit-content; }
+.cat {
+  position: absolute;
+  width: 56px;
+  height: 54px;
+  right: 3%;
+  top: -39px;
+  transform: rotate(9deg);
+  transition: transform .22s;
+}
+.cat canvas { width: 100%; image-rendering: pixelated; }
+.cat:hover, .cat:focus-visible { transform: rotate(-6deg) translateY(-10px); }
 .links { display: flex; align-items: center; gap: 1em 1.75em; margin-top: 2em; flex-wrap: wrap; }
 .links a, .bottom a { display: inline-flex; align-items: center; gap: 6px; font-weight: 680; }
 .photo {
@@ -35,6 +47,7 @@
 
 .contact { background: #182ac7; color: white; }
 .connect { align-items: start; }
+.connect form { position: relative; z-index: 46; }
 .connect h2 { display: flex; gap: .25em; align-items: center; }
 .connect h2 svg { color: #708bff; width: .93em; transform: rotate(12deg); }
 .connect p { max-width: 32ch; color: #e5ebff; }
@@ -55,7 +68,7 @@
 .contact button:hover { box-shadow: 0 4px var(--ink); }
 .contact form [role="status"]:not(:empty) { margin-top: 20px; }
 .bottom {
-  padding: 26px 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 26px 0 96px; display: flex; align-items: center; justify-content: space-between;
   border-top: 1px solid #ffffff55; font-size: .95rem;
 }
 @media(max-width: 760px) {

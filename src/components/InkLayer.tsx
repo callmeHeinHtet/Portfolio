@@ -1,133 +1,139 @@
-'use client'
-
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react'
 import { FiCornerUpLeft, FiTrash2, FiX } from 'react-icons/fi'
 import styles from './InkLayer.module.css'
 
 const pens = [
-  { name: 'Accent pen', color: 'var(--blue)', width: 4, opacity: 1 },
-  { name: 'Black pen', color: 'var(--ink)', width: 4, opacity: 1 },
-  { name: 'Red pen', color: '#ed3532', width: 4, opacity: 1 },
-  { name: 'Yellow highlighter', color: 'var(--yellow)', width: 22, opacity: .5 },
+  ['Blue', '#2946f6'],
+  ['Black', '#171711'],
+  ['Red', '#e63627'],
+  ['Gold', '#ffc600'],
 ]
 
-type Stroke = { d: string; pen: typeof pens[number] }
-type Drag = { id: number; x: number; y: number; path: string }
-type Props = { active: boolean; onChange: (dirty: boolean) => void; close: () => void }
+type Point = { x: number; y: number }
+type Stroke = { points: Point[]; color: string; path: string }
+type Props = {
+  active: boolean
+  erasing: boolean
+  lines: MutableRefObject<Point[][]>
+  close: () => void
+}
 
-export default function InkLayer({ active, onChange, close }: Props) {
+// SVG uses document pixels, so the drawing and mini Hein share one collision surface.
+export default function InkLayer({ active, erasing, lines, close }: Props) {
   const [pen, setPen] = useState(pens[0])
   const [strokes, setStrokes] = useState<Stroke[]>([])
+  const drag = useRef<{ id: number; stroke: Stroke }>()
+  const live = useRef<SVGPathElement>(null)
   const surface = useRef<SVGSVGElement>(null)
-  const palette = useRef<HTMLDivElement>(null)
-  const drag = useRef<Drag | null>(null)
-  const dirty = strokes.length > 0
-
-  const stop = useCallback(() => {
-    const current = drag.current
-    drag.current = null
-    if (current && surface.current?.hasPointerCapture(current.id)) {
-      surface.current.releasePointerCapture(current.id)
-    }
-  }, [])
+  const update = useCallback((next: Stroke[]) => {
+    lines.current = next.map(stroke => stroke.points)
+    setStrokes(next)
+  }, [lines])
 
   const undo = useCallback(() => {
-    stop()
-    setStrokes(previous => previous.slice(0, -1))
-  }, [stop])
-
-  useEffect(() => { onChange(dirty) }, [dirty, onChange])
-
-  useEffect(() => {
-    if (active && document.activeElement?.matches('.tools button:focus-visible')) {
-      palette.current?.querySelector('button')?.focus({ preventScroll: true })
-    }
-  }, [active])
+    if (!drag.current) update(strokes.slice(0, -1))
+  }, [strokes, update])
 
   useEffect(() => {
     if (!active) {
-      stop()
+      if (drag.current) update([...strokes, drag.current.stroke])
+      drag.current = undefined
+      live.current?.removeAttribute('d')
       return
     }
-    function onKey(event: KeyboardEvent) {
-      if (!dirty || event.defaultPrevented || event.shiftKey || event.altKey) return
+    function key(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.shiftKey || event.altKey || !strokes.length) return
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return
-      if (event.target instanceof HTMLElement &&
-        (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return
       event.preventDefault()
       undo()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [active, dirty, stop, undo])
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [active, strokes, undo, update])
+
+  useEffect(() => {
+    if (!erasing) return
+    function erase(event: PointerEvent) {
+      if (!(event.buttons & 1) || !event.isPrimary) return
+      const hit = document.elementFromPoint(event.clientX, event.clientY)
+      const index = hit?.getAttribute('data-stroke')
+      if (index != null && surface.current?.contains(hit)) {
+        update(strokes.filter((_, i) => i !== Number(index)))
+      }
+    }
+    document.addEventListener('pointerdown', erase, true)
+    document.addEventListener('pointermove', erase, true)
+    return () => {
+      document.removeEventListener('pointerdown', erase, true)
+      document.removeEventListener('pointermove', erase, true)
+    }
+  }, [erasing, strokes, update])
 
   function draw(event: ReactPointerEvent<SVGSVGElement>) {
-    if (!active) return
-    const start = event.type === 'pointerdown'
-    if (start ? drag.current || event.button !== 0 : drag.current?.id !== event.pointerId) return
-
-    const svg = event.currentTarget
-    const rect = svg.getBoundingClientRect()
-    const scaleX = 10000 / rect.width
-    const scaleY = 10000 / rect.height
-    const point = (e: PointerEvent) => ({
-      x: Math.round((e.clientX - rect.left) * scaleX),
-      y: Math.round((e.clientY - rect.top) * scaleY),
-    })
-    if (start) {
-      svg.setPointerCapture(event.pointerId)
-      const { x, y } = point(event.nativeEvent)
-      const path = `M${x} ${y}`
-      drag.current = { id: event.pointerId, x, y, path }
-      setStrokes(previous => [...previous, { d: path + 'h.01', pen }])
+    if (!active || !event.isPrimary) return
+    if (event.type === 'pointerdown') {
+      if (event.button !== 0) return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      const start = { x: event.pageX, y: event.pageY }
+      const stroke = { points: [start], color: pen[1], path: 'M' + start.x + ' ' + start.y + 'h.01' }
+      drag.current = { id: event.pointerId, stroke }
+      lines.current = [...lines.current, stroke.points]
+      live.current?.setAttribute('d', stroke.path)
       return
     }
-
-    const line = drag.current!
+    if (event.pointerId !== drag.current?.id) return
+    const { stroke } = drag.current
+    const { points } = stroke
     const samples = event.nativeEvent.getCoalescedEvents?.()
-    let moved = false
+    let changed = false
     for (const sample of samples?.length ? samples : [event.nativeEvent]) {
-      const { x, y } = point(sample)
-      if (Math.hypot((x - line.x) / scaleX, (y - line.y) / scaleY) < 1) continue
-      // Consecutive quadratic curves meet at the midpoint with a shared tangent.
-      line.path += `Q${line.x} ${line.y} ${(line.x + x) / 2} ${(line.y + y) / 2}`
-      line.x = x
-      line.y = y
-      moved = true
+      const point = { x: Math.round(sample.pageX), y: Math.round(sample.pageY) }
+      const last = points[points.length - 1]
+      if (Math.hypot(point.x - last.x, point.y - last.y) < 3) continue
+      points.push(point)
+      stroke.path += 'L' + point.x + ' ' + point.y
+      changed = true
     }
-    if (moved) {
-      const d = `${line.path}L${line.x} ${line.y}`
-      setStrokes(previous => [...previous.slice(0, -1), { ...previous[previous.length - 1], d }])
-    }
-    if (event.type === 'pointerup') stop()
+    if (changed) live.current?.setAttribute('d', stroke.path)
+  }
+
+  function finish(event: ReactPointerEvent<SVGSVGElement>) {
+    if (drag.current?.id !== event.pointerId) return
+    update([...strokes, drag.current.stroke])
+    drag.current = undefined
+    live.current?.removeAttribute('d')
   }
 
   return (
-    <div className={styles.layer} data-active={active}>
-      <svg ref={surface} className={styles.surface} viewBox="0 0 10000 10000" preserveAspectRatio="none"
-        aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round"
+    <>
+      <svg ref={surface} className={styles.surface} data-active={active} aria-hidden="true"
+        fill="none" strokeLinecap="round" strokeLinejoin="round"
         onPointerDown={draw} onPointerMove={draw} onPointerUp={draw}
-        onLostPointerCapture={event => { if (drag.current?.id === event.pointerId) stop() }}>
-        {strokes.map(({ d, pen }, index) => (
-          <path key={index} d={d} stroke={pen.color} strokeWidth={pen.width} strokeOpacity={pen.opacity}
-            vectorEffect="non-scaling-stroke" />
+        onLostPointerCapture={finish}>
+        <path ref={live} stroke={pen[1]} strokeWidth="5" />
+        {strokes.map(({ path, color }, i) => (
+          <g key={i}>
+            <path d={path} stroke={color} strokeWidth="5" />
+            {erasing && <path data-play-control="" data-stroke={i} d={path} stroke="transparent" strokeWidth="26" />}
+          </g>
         ))}
       </svg>
       {active && (
-        <div ref={palette} className={styles.palette} role="group" aria-label="Drawing tools">
+        <div data-play-control="" className={styles.palette} role="group" aria-label="Drawing tools">
           {pens.map(item => (
-            <button key={item.name} type="button" aria-label={item.name} title={item.name}
+            <button key={item[0]} type="button" aria-label={item[0] + ' pen'} title={item[0] + ' pen'}
               aria-pressed={pen === item} onClick={() => setPen(item)}>
-              <span className={styles.swatch} style={{ backgroundColor: item.color }} />
+              <span className={styles.swatch} style={{ backgroundColor: item[1] }} />
             </button>
           ))}
           <span className={styles.separator} aria-hidden="true" />
           <button type="button" title="Undo (Ctrl/⌘ + Z)" aria-label="Undo drawing"
-            aria-keyshortcuts="Control+Z Meta+Z" disabled={!dirty} onClick={undo}>
+            aria-keyshortcuts="Control+Z Meta+Z" disabled={!strokes.length} onClick={undo}>
             <FiCornerUpLeft aria-hidden />
           </button>
-          <button type="button" title="Clear drawing" aria-label="Clear drawing" disabled={!dirty}
-            onClick={() => { stop(); setStrokes([]) }}>
+          <button type="button" title="Clear drawing" aria-label="Clear drawing" disabled={!strokes.length}
+            onClick={() => { drag.current = undefined; update([]) }}>
             <FiTrash2 aria-hidden />
           </button>
           <button type="button" title="Finish drawing" aria-label="Finish drawing" onClick={close}>
@@ -135,6 +141,6 @@ export default function InkLayer({ active, onChange, close }: Props) {
           </button>
         </div>
       )}
-    </div>
+    </>
   )
 }

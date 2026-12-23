@@ -1,8 +1,10 @@
 # Hein Htet Soe — Portfolio
 
-A Next.js 14 and TypeScript portfolio. The opening illustration switches between a sketch and pixel art. The page inspector reads element dimensions and typography as visitors move through the page.
+A Next.js 14 and TypeScript portfolio. Press **Play with Hein** to release a pixel character onto the page. Tap him to jump or drag and throw him. With the character focused, use the arrow keys to steer and jump.
 
-The homepage toolbar lets visitors pull and release headline letters, draw SVG strokes, drop and throw the letters with Matter.js, or edit and copy live CSS variables. The physics engine loads only when someone selects Gravity. Escape exits the active tool. Reset clears visitor edits, which stay in memory until the page reloads.
+The floating toolbar follows visitors from the introduction through the contact section. Draw a bridge, ramp or enclosure for Hein. Move, Gravity, Magnet and Erase act on letters, artwork, project cards and headings. Tap the active tool again to stop using it. Restore or Escape clears the drawings and page effects and resets the project previews. The contact form keeps its contents.
+
+An element marked `data-toy` can be moved, and `data-platform` makes its upper edge walkable. Mark nested controls with `data-play-control` to keep them interactive. Strokes and collisions use document coordinates. The physics tests run with `node --test tools/buddy.test.mjs` on Node 24.
 
 ## Local development
 
@@ -17,7 +19,8 @@ The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMA
 
 ## Interactive projects
 
-- **Rooftop Rush** runs in the homepage arcade. Tap or press Space to jump, jump again in midair and press Escape to pause. Hitboxes displays the same bounds as the collision checks. Only the high score is saved in local storage.
+- **Gallery** previews include a room key, a restaurant receipt, a Beat Deck loop, a library stamp, a hotel pass and a bill with transferable coins. Open the case studies with the separate plus buttons.
+- **Rooftop Rush** opens as a hidden game. Type `ROOF` outside a form, find the cat in About or move the portrait to reveal the cartridge. Tap or press Space to jump, jump again in midair and press Escape to pause. Only the high score is saved in local storage.
 - **Beat Deck** at `/beat-deck` schedules six synthesized instruments on the Web Audio clock and renders a single loop to a WAV file.
 - **RestroFlow** at `/restroflow` shares its receipt design with the gallery cover. Use the illustrated dishes or the quantity buttons to edit a sample order, then follow it through kitchen service and hotel checkout. The demo runs locally in the browser. Only the staff sign-in link leads to the separate restaurant system.
 

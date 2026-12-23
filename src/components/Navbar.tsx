@@ -5,13 +5,12 @@ import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 import Flower from './Flower'
 
 const links = [
-  ['Arcade', '#arcade'],
   ['Work', '#projects'],
   ['About', '#about'],
   ['Résumé', '/resume.pdf'],
 ]
 
-export default function Navbar() {
+export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () => void }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
@@ -50,7 +49,7 @@ export default function Navbar() {
   return (
     <header ref={header} className="site-header">
       <div className="wrap nav-row">
-        <a href="#home" className="wordmark" aria-label="Hein Htet Soe, home" onClick={() => setOpen(false)}>
+        <a href="#home" className="wordmark" aria-label="Hein Htet Soe, home" onClick={() => { setOpen(false); onLogo() }}>
           <Flower />Hein.
         </a>
         <a className="pill talk" href="#contact" onClick={() => setOpen(false)}>
@@ -61,6 +60,7 @@ export default function Navbar() {
           {open ? <FiX /> : <FiMenu />}
         </button>
         <nav id="main-nav" aria-label="Main" className={open ? 'is-open' : ''}>
+          <button type="button" onClick={() => { setOpen(false); play() }}>Play</button>
           {links.map(([label, href]) => {
             const pdf = href.endsWith('.pdf')
             return (

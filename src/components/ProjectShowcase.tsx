@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FiArrowUpRight, FiGrid, FiList, FiPlus } from 'react-icons/fi'
 import type { Project } from '@/data/projects'
 import CaseStudyModal, { ProjectVisual } from './CaseStudyModal'
+import ProjectToy from './ProjectToy'
 import styles from './Work.module.css'
 
 const categories = {
@@ -30,12 +31,24 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [category, setCategory] = useState<Category>('all')
   const [isList, setIsList] = useState(false)
   const [selected, setSelected] = useState<Project | null>(null)
+  const [toyVersion, setToyVersion] = useState(0)
   const visible = projects.filter(project => category === 'all' || project.category === category)
+
+  useEffect(() => {
+    function reset() {
+      setToyVersion(value => value + 1)
+      setCategory('all')
+      setIsList(false)
+      setSelected(null)
+    }
+    window.addEventListener('playground:reset', reset)
+    return () => window.removeEventListener('playground:reset', reset)
+  }, [])
 
   return (
     <>
       <div className={styles.heading}>
-        <h2 className="section-title">Selected work</h2>
+        <h2 className="section-title" data-toy="title" data-platform="">Selected work</h2>
         <div className={styles.views} role="group" aria-label="Project layout">
           <button type="button" aria-label="Gallery view" title="Gallery view"
             aria-pressed={!isList} onClick={() => changeView(() => setIsList(false))}>
@@ -67,8 +80,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
           )
           const details = phone ? 'Open mobile preview' : 'Read case study'
           return (
-            <li key={project.title} className={styles.project}>
-              <span className={styles.cover} aria-hidden style={{
+            <li key={project.title} className={styles.project} data-toy="card">
+              <span className={styles.cover} data-platform="" aria-hidden style={{
                 backgroundColor: project.accent,
                 viewTransitionName: `work-${projects.indexOf(project)}`,
               }}>
@@ -76,18 +89,19 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
                   <span className={phone ? styles.mobile : styles.desktop}>{visual}</span>
                 )}
               </span>
+              {!isList && <ProjectToy key={toyVersion} title={project.title} />}
               <span className={styles.caption}>
                 <span className={styles.title}>{project.title}</span>
                 <span className={styles.description}>{project.description}</span>
                 {project.action && (
-                  <a href={project.demo ?? project.link} className={styles.launch}>
+                  <a href={project.demo ?? project.link} className={styles.launch} data-play-control="">
                     {project.action} <span className={styles.srOnly}>for {project.title}</span>
                     <FiArrowUpRight aria-hidden />
                   </a>
                 )}
               </span>
               <span className={styles.category}>{categories[project.category]}</span>
-              <button className={styles.open} type="button" aria-haspopup="dialog"
+              <button className={styles.open} type="button" aria-haspopup="dialog" data-play-control=""
                 aria-label={details + ' for ' + project.title} title={details}
                 onClick={() => setSelected(project)}>
                 <FiPlus aria-hidden />

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { FiBox, FiPause, FiPlay, FiVolume2, FiVolumeX } from 'react-icons/fi'
+import { FiBox, FiPause, FiPlay, FiVolume2, FiVolumeX, FiX } from 'react-icons/fi'
 import { drawCity, drawCat, drawObstacle, drawStar } from './rooftops/art'
 import { advance, catBox, ground, jump, newRun, obstacleBox, type Run } from './rooftops/game'
 import styles from './Arcade.module.css'
@@ -46,7 +46,8 @@ function paint(ctx: CanvasRenderingContext2D, run: Run, phase: Phase, boxes: boo
   }
 }
 
-export default function Arcade() {
+export default function Arcade({ close }: { close: () => void }) {
+  const panel = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const play = useRef<HTMLButtonElement>(null)
   const command = useRef<(action: Action) => void>(() => {})
@@ -55,6 +56,13 @@ export default function Arcade() {
   const [boxes, setBoxes] = useState(false)
   const [best, setBest] = useState(0)
   const [score, setScore] = useState(0)
+
+  useEffect(() => {
+    const dialog = panel.current!
+    dialog.showModal()
+    play.current?.focus()
+    return () => dialog.close()
+  }, [])
 
   useEffect(() => {
     if (phase !== 'running' && document.activeElement === canvas.current) {
@@ -206,10 +214,11 @@ export default function Arcade() {
   const paused = phase === 'paused'
   const playing = phase === 'running'
   return (
-    <section id="arcade" className={`chapter ${styles.chapter}`}>
-      <div className="wrap">
+    <dialog className={styles.chapter} ref={panel} aria-label="Secret arcade" onCancel={close}
+      onClick={event => { if (event.target === event.currentTarget) close() }}>
+      <div>
         <div className={styles.header}>
-          <h2 className="section-title">Arcade</h2>
+          <h2>Secret arcade</h2>
           <div className={styles.controls} role="group" aria-label="Game settings">
             <button type="button" aria-pressed={boxes} onClick={() => command.current('boxes')}>
               <FiBox aria-hidden /> Hitboxes
@@ -222,6 +231,7 @@ export default function Arcade() {
               disabled={!playing && !paused} onClick={() => command.current(paused ? 'start' : 'pause')}>
               {paused ? <FiPlay aria-hidden /> : <FiPause aria-hidden />}
             </button>
+            <button type="button" aria-label="Close game" onClick={close}><FiX aria-hidden /></button>
           </div>
         </div>
         <div className={styles.frame}>
@@ -262,6 +272,6 @@ export default function Arcade() {
           </svg>10 points per star</span>
         </p>
       </div>
-    </section>
+    </dialog>
   )
 }

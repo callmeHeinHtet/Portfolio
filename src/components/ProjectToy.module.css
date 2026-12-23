@@ -1,0 +1,220 @@
+.stage {
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+  z-index: 2;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+.trigger {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(10px, 3.5cqw, 22px);
+  left: clamp(10px, 3.5cqw, 22px);
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding-inline: 1em;
+  min-height: clamp(38px, 9cqw, 46px);
+  pointer-events: auto;
+  border: 1.5px solid;
+  border-radius: 99px;
+  background: var(--paper);
+  box-shadow: 2px 3px var(--ink);
+  font-size: clamp(.8rem, 3.1cqw, 1rem);
+  font-weight: 700;
+  transition: background .16s, transform .16s, box-shadow .16s;
+}
+.trigger svg { font-size: 1.18em; stroke-width: 2.25; }
+.trigger:hover, .trigger:focus-visible { background: var(--yellow); transform: translateY(-2px); }
+.trigger:active { transform: translate(2px, 3px); box-shadow: none; }
+.trigger[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: white; box-shadow: none; }
+.keepsake {
+  position: absolute;
+  width: clamp(136px, 35cqw, 210px);
+  height: max-content;
+  right: 8%;
+  bottom: -2%;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+}
+.stage:has(.keepsake:focus, .keepsake:active) { z-index: 4; }
+.keepsake:active { cursor: grabbing; z-index: 4; }
+.keepsake > * { pointer-events: none; filter: drop-shadow(4px 7px 4px #1b100c42); }
+.ticket {
+  position: relative;
+  display: grid;
+  gap: .46em;
+  padding: 1.3em 1em;
+  background: #fffef6;
+  color: #312c21;
+  font: clamp(10px, 2.25cqw, 13px)/1.15 ui-monospace, monospace;
+  letter-spacing: -.045em;
+  transform: rotate(8deg);
+  animation: dispense .72s both;
+}
+.ticket::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 7px;
+  background: conic-gradient(from -45deg at 50% 100%, #fffef6 90deg, transparent 0) center / 12px 100%;
+}
+.ticket strong { font-size: 1.48em; font-weight: 800; text-align: center; }
+.ticket span { display: flex; justify-content: space-between; gap: .4em; }
+.ticket strong + span { display: block; text-align: center; padding-bottom: .8em; margin-bottom: .3em; border-bottom: 1px dashed; }
+.ticket span:last-of-type { border-top: 1px dashed; padding-top: .65em; margin-top: .3em; }
+.ticket i { margin: .45em auto 0; height: 1.7em; width: 78%; background: repeating-linear-gradient(90deg, #1c1919 0 2px, transparent 2px 4px, #1c1919 4px 5px, transparent 5px 7px, #1c1919 7px 11px, transparent 11px 12px); }
+.key {
+  display: block;
+  width: 100%;
+  transform-origin: 54% 10%;
+  transform: rotate(-13deg);
+  animation: key .7s both;
+}
+@keyframes dispense {
+  0% { transform: translate(-52%, -84%) rotate(-6deg); clip-path: inset(95% 0 0); }
+  42% { transform: translate(-47%, -58%) rotate(-4deg); clip-path: inset(0); }
+  76% { transform: translate(-5%, 6%) rotate(13deg); }
+  100% { transform: rotate(8deg); }
+}
+@keyframes key {
+  0% { transform: translate(-48%, -42%) scale(.24) rotate(-60deg); opacity: 0; }
+  44% { transform: rotate(16deg); opacity: 1; }
+  72% { transform: rotate(-24deg); }
+  100% { transform: rotate(-13deg); }
+}
+.book, .pass, .split {
+  position: absolute;
+  pointer-events: auto;
+  color: var(--ink);
+  background: white;
+  border: 2px solid;
+  border-radius: 12px;
+  box-shadow: 4px 5px var(--ink);
+  animation: deal .32s cubic-bezier(.18,1.35,.29,1);
+}
+.book, .pass {
+  top: 14%;
+  right: 8%;
+  display: grid;
+  width: 51%;
+  padding: 4cqw;
+  font-size: clamp(.7rem, 3.45cqw, 1.25rem);
+  line-height: 1.2;
+  rotate: 8deg;
+}
+.book { background: #fffbea; }
+.book strong {
+  margin-bottom: .6em;
+  padding-bottom: .45em;
+  border-bottom: 2px solid;
+  font: 800 1.5em/1 var(--display);
+  letter-spacing: -.04em;
+}
+.book span { font-weight: 660; }
+.book small { font-size: .88em; }
+.book b {
+  justify-self: end;
+  margin-top: .4em;
+  padding: .12em .32em;
+  border: .12em solid;
+  color: #bb165e;
+  font: 800 1.35em/1 var(--display);
+  text-transform: uppercase;
+  rotate: -15deg;
+  animation: stamp .26s .22s both;
+}
+.pass {
+  top: 21%;
+  background: #22211f;
+  color: #fff5de;
+  rotate: -9deg;
+  font-weight: 700;
+}
+.pass strong { font: 800 1.3em/1 var(--display); }
+.pass strong span { color: #ff6033; }
+.pass b { font: 800 4.25em/1.12 var(--display); letter-spacing: -.075em; }
+.pass > span { display: flex; align-items: center; gap: .35em; color: #65f2ba; }
+@keyframes deal { from { opacity: 0; transform: translateY(20px) scale(.78); } }
+@keyframes stamp { from { opacity: 0; scale: 2; } }
+
+.beat {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1.6;
+  transform: translateX(-50%) rotate(-4deg);
+  transition: transform .45s cubic-bezier(.19,1,.22,1);
+}
+li:is(:hover, :focus-within) .beat { transform: translateX(-50%) scale(1.04) rotate(-4deg); }
+.beat span {
+  position: absolute;
+  top: 45.5%;
+  height: 36.5%;
+  width: 3.8%;
+  border-radius: 4px;
+  background: #fff8c258;
+  outline: 2px solid #fff6a3;
+  box-shadow: 0 0 7px #ffb21a;
+}
+.error { position: absolute; right: 4%; bottom: 6%; padding: 5px; background: white; }
+
+.split {
+  top: 43%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(85%, 358px);
+  padding: min(3.2cqw, 16px);
+  font-size: clamp(.8rem, 3.4cqw, 1.05rem);
+  text-align: center;
+  line-height: 1.2;
+}
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  aspect-ratio: 2.18;
+  margin-top: .5em;
+  container-type: inline-size;
+}
+.tray {
+  padding-top: 3%;
+  font-weight: 600;
+  background: #e1e6ff;
+  border-radius: 8px 0 0 8px;
+}
+.tray + .tray { background: #ffd9bc; border-radius: 0 8px 8px 0; }
+.tray b { margin-left: .2em; }
+.coin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 14.7%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border: 1.5px solid;
+  border-radius: 50%;
+  box-shadow: 0 2px var(--ink), inset 0 0 0 2px #ffe992, inset 0 0 0 3px #e3a90b;
+  background: #ffd02e;
+  font-weight: 800;
+  font-size: 6.5cqw;
+  touch-action: none;
+  cursor: grab;
+  transition: left .22s ease, top .22s ease;
+}
+.coin:hover { background: #fff198; }
+.coin:active { cursor: grabbing; }
+.coin:focus-visible { z-index: 1; outline-offset: 1px; }
+@container (max-width: 450px) {
+  .split { top: 39%; }
+  .keepsake { right: 4%; }
+}
+@container (max-width: 330px) {
+  .trigger { padding-inline: .85em; }
+  .split { top: 38%; padding: 7px; }
+  .book { top: 11%; }
+}

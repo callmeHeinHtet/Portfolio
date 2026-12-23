@@ -47,8 +47,8 @@ export default function Contact() {
       <div className="wrap">
         <div className={`chapter ${styles.connect}`}>
           <div>
-            <h2 className="section-title">Let’s talk<Flower /></h2>
-            <p>Based in Bangkok. Available for remote work worldwide.</p>
+            <h2 className="section-title" data-platform="" data-toy="title">Let’s talk<Flower /></h2>
+            <p data-toy="label">Based in Bangkok. Available for remote work worldwide.</p>
             <a className={styles.email} href="mailto:heinhtetsoe1821@gmail.com">heinhtetsoe1821@gmail.com</a>
             <div className={styles.links}>
               {social.map(([label, url]) => (
