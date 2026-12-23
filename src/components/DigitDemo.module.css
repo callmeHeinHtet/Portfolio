@@ -1,0 +1,151 @@
+.demo {
+  container-type: inline-size;
+  width: 100%;
+  min-height: 360px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.stage,
+.actions,
+.actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.stage {
+  gap: 4cqw;
+  padding-bottom: 6px;
+}
+
+.pad {
+  position: relative;
+  width: min(44cqw, 224px);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  background: white radial-gradient(#e1e2ee 1.1px, transparent 1.2px) center / 16px 16px;
+  box-shadow: 4px 5px var(--ink);
+  overflow: hidden;
+}
+
+.pad svg,
+.pad span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.pad svg {
+  touch-action: none;
+  cursor: crosshair;
+  color: var(--blue);
+}
+
+.pad span {
+  display: grid;
+  place-content: center;
+  font: 700 26px/1.1 var(--hand), cursive;
+  text-align: center;
+  transform: rotate(-6deg);
+  color: var(--muted);
+}
+
+.arrow {
+  width: min(12cqw, 68px);
+}
+
+.result {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  min-width: 110px;
+}
+
+.result strong {
+  display: block;
+  font: 800 min(24cqw, 140px)/1 var(--display), sans-serif;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions button,
+.demo .retry {
+  gap: 7px;
+  padding: 0 16px;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+.actions button:last-child {
+  color: var(--ink);
+  background: transparent;
+}
+
+.actions button:hover:enabled,
+.demo .retry:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+
+.actions button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.demo small {
+  font-size: 12px;
+}
+
+.demo small a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@container (max-width: 420px) {
+  .stage {
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .pad {
+    width: min(76cqw, 190px);
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .result strong {
+    font-size: 42px;
+    width: 36px;
+  }
+
+  .actions button {
+    padding: 0 10px;
+    min-height: 40px;
+  }
+}

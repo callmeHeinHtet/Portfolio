@@ -46,9 +46,9 @@ export const projects: Project[] = [
   {
     title: 'Aung Naing Thu Hotel',
     description:
-      'The live property-management system for a 47-room hotel in Pyapon, Myanmar — booking, folio billing, and operations, running in production on real money.',
+      'Bookings, nightly rates and billing for a 47-room hotel in Pyapon, Myanmar.',
     longDescription:
-      "A full PMS I built and still operate: public booking site, staff admin, and the billing engine behind a 47-room hotel. It takes real reservations, bills in MMK, and holds real guest records — so the work that matters is correctness, cost, and security rather than features. Money has to be right to the kyat, guest data has to stay private, and the thing has to keep selling rooms on a free hosting tier. Every decision below is shaped by one of those three constraints.",
+      'I built the public booking site, staff dashboard and billing engine for Aung Naing Thu Hotel. The tricky part was keeping each guest’s bill accurate to the kyat, even as rates change, while keeping guest records private and hosting costs low.',
     image: 'images/ANT.webp',
     tags: [
       'Production System',
@@ -104,9 +104,9 @@ export const projects: Project[] = [
   {
     title: 'RestroFlow',
     description:
-      'The live POS for a hotel restaurant and its KTV rooms — orders, hourly karaoke billing, and meals charged straight to a guest\'s room folio.',
+      'Restaurant orders and karaoke room charges on a single hotel bill.',
     longDescription:
-      "A point-of-sale system running a dining floor and an attached KTV (karaoke) operation in Myanmar, wired into the hotel PMS next door so a guest can eat now and settle at checkout. Two systems moving the same money is where the difficulty lives: a charge must never post twice, a slow POS must never stall a hotel checkout, and a waiter on a dropped connection must still be able to take an order. Most of the design below is about what happens when something fails, not when it works.",
+      'I connected a restaurant’s point of sale to the hotel next door. Guests can order a meal and pay at checkout. Waiters can take orders offline, and retrying a charge leaves a single entry on the guest’s bill.',
     image: 'images/RestroFlow.webp',
     tags: [
       'Production System',
@@ -172,9 +172,9 @@ export const projects: Project[] = [
   {
     title: 'Scion of the Underworld',
     description:
-      'My portfolio reimagined as a Hades-style game menu — navigate Boons, Codex, and Contracts like a Supergiant roguelite main menu.',
+      'A playable portfolio with a skill tree and keyboard controls.',
     longDescription:
-      "A full reskin of my portfolio as a single-viewport, stateful game menu in the visual language of Supergiant's Hades. Five 'paths' — Boons Bestowed (projects), The Scion's Codex (about), House Contracts (contact), Mirror of Night (skills), Chronicle of Runs (timeline) — plus a Souls & Summons social board, all driven like a controller menu: arrows/Enter/Esc on desktop, a device-detected touch Back button on phones. Every figure is me, hand-painted into four 'aspects' (Hero, Chronicler, Herald, Warden) with Gemini's nano-banana image model and alpha-cut by a custom sharp pipeline; every frame, sigil, and brazier is a painted asset rather than a CSS box. Screen changes use a knife-cut curtain transition — a glowing blade slashes the screen and the two halves topple away under gravity to reveal the next. Shipped as one dependency-free HTML file.",
+      'I turned my portfolio into a game menu with seven screens. You can browse projects, explore a skill tree and open the timeline with the arrow keys, Enter and Escape. A blade cuts through the old screen to reveal the next one. The entire interface runs in one HTML file.',
     image: 'images/Scion.webp',
     tags: [
       'Game-Menu UI',
@@ -220,9 +220,9 @@ export const projects: Project[] = [
   {
     title: 'RSU Library',
     description:
-      'AI library assistant for Rangsit University — risograph/comic poster site with a Gemini-powered chatbot.',
+      'A bilingual library assistant for Rangsit University, in English and Thai.',
     longDescription:
-      "A four-page library site (Home, Resources, Services, News) plus a dedicated chatbot, all wrapped in a Risograph / old-school comic poster visual system. Cyan halftone hero, hard pink drop-shadows, ticket-style status panel, stamp motifs, big uppercase Funnel Display. The chatbot runs through an Express proxy that holds the Gemini API key server-side (the v0 had it shipped to the browser), with multi-turn memory via startChat(), per-IP rate limiting, and EN/TH bilingual support that resets context on language switch. Dark mode is rebuilt as a 'neon nighttime poster' rather than a desaturated invert — same palette, brighter cyan/pink/yellow, colored neon shadows.",
+      'I built a four-page library site with a Gemini assistant that remembers the conversation. Switching languages clears the previous conversation. I designed the light and dark themes around the bright inks and halftone dots of a printed poster.',
     image: 'images/Chatbot.webp',
     tags: [
       'AI Chatbot',
@@ -269,9 +269,9 @@ export const projects: Project[] = [
   {
     title: 'STAY/',
     description:
-      'Brutalist hotel booking app for STAY/ Mitte Berlin — discover a room, book it, check in, get a digital key.',
+      'A Flutter hotel app for reservations, digital keys and room service.',
     longDescription:
-      "A boutique hotel app that walks you through the full lifecycle in one continuous flow: browse 4 room types across a 40-room property, pick one, book with a luxury credit-card preview that updates live as you type each digit, watch the slot-machine confirmation reveal animation, check in at the desk, and use your digital room key (the room number itself, treated as art) to unlock the door. Order room service or housekeeping during your stay — the running bill on Stay home updates live as you add items. Itemized check-out with a 'PAID' reveal closes the loop. Brutalist visual direction throughout: heavy display typography, monospace data, off-white + black + a single rust accent.",
+      'I designed the stay from the guest’s perspective. Pick a room, see the booking confirmation roll into place, then use your phone as the room key. The app keeps a running bill for room service and shows an itemized receipt at checkout.',
     image: 'images/Stay.webp',
     tags: [
       'Mobile App',
@@ -319,9 +319,9 @@ export const projects: Project[] = [
   {
     title: 'Splitr',
     description:
-      'AI-powered restaurant bill splitter — snap a receipt, tap who had what, send each friend a personalized pay link.',
+      'Snap a receipt, assign dishes and send each friend a payment link.',
     longDescription:
-      "A mobile-first bill-splitter built around one constraint: no signups, ever. You photograph a receipt, Gemini Vision parses it into typed line items in seconds, you tap-assign each item to a person, and the app generates per-friend personalized URLs they can open to see exactly what they owe and pay you via Venmo, PayPal, or Cash App. The bill URL itself is the access token; localStorage tracks ownership for edit-vs-view UX. Built end-to-end and shipped on Vercel.",
+      'I wanted friends to split a dinner bill without creating accounts. Gemini Vision reads the line items from a receipt photo. Tap a name, assign the dishes and share a link so each person can check their amount and choose how to pay.',
     image: 'images/Splitr.webp',
     tags: [
       'AI Vision',
@@ -359,7 +359,7 @@ export const projects: Project[] = [
     panelBg: '#FFF2EC',
     metrics: [
       { label: 'YEAR', value: '2026' },
-      { label: 'USERS', value: '∞' },
+      { label: 'SIGNUP', value: 'None' },
       { label: 'AI MODELS', value: '04' },
       { label: 'STATUS', value: 'LIVE' },
     ],
