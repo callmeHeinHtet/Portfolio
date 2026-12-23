@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { FiArrowUp, FiArrowUpRight, FiSend } from 'react-icons/fi'
+import { contactEmail, gmailComposeUrl } from '@/data/contact'
 import Flower from './Flower'
 import styles from './Profile.module.css'
 
@@ -49,7 +50,8 @@ export default function Contact() {
           <div>
             <h2 className="section-title" data-platform="" data-toy="title">Let’s talk<Flower /></h2>
             <p data-toy="label">Based in Bangkok. Available for remote work worldwide.</p>
-            <a className={styles.email} href="mailto:heinhtetsoe1821@gmail.com">heinhtetsoe1821@gmail.com</a>
+            <a className={styles.email} href={gmailComposeUrl} target="_blank" rel="noopener noreferrer"
+              title="Write to Hein in Gmail">{contactEmail}</a>
             <div className={styles.links}>
               {social.map(([label, url]) => (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label} <FiArrowUpRight /></a>
