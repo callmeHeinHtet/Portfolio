@@ -65,8 +65,10 @@
 }
 
 .project {
+  position: relative;
   display: grid;
   align-items: start;
+  align-content: start;
   gap: clamp(14px, 1.6vw, 22px);
   width: 100%;
   text-align: left;
@@ -89,6 +91,7 @@
 .cover::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
   background-color: var(--paper);
   opacity: .6;
@@ -111,12 +114,14 @@
   filter: drop-shadow(4px 6px var(--ink));
   transform: rotate(-9deg);
 }
-.cover img, .screen { object-fit: contain; }
+.screen { object-fit: contain; }
 .gallery li:nth-child(even) .desktop { transform: rotate(4deg); }
 .gallery li:nth-child(even) .mobile { transform: rotate(9deg); }
-.gallery li .project:is(:hover, :focus-visible) :is(.desktop, .mobile) {
+.gallery .project:is(:hover, :focus-within) :is(.desktop, .mobile) {
   transform: rotate(0) scale(1.06);
 }
+.cover > svg { transition: scale .45s cubic-bezier(.19,1,.22,1); }
+.gallery .project:is(:hover, :focus-within) .cover > svg { scale: 1.04; }
 
 .caption { min-width: 0; }
 .title {
@@ -134,14 +139,33 @@
   color: var(--muted);
 }
 .gallery .category { display: none; }
+.launch {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  margin-top: .7rem;
+  color: var(--blue);
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* The primary action owns the card. Keep the case-study button independently accessible. */
+.launch::after, .project:not(:has(.launch)) .open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.launch:hover { text-decoration: underline; text-underline-offset: .2em; }
 .open { border: 1.5px solid var(--ink); font-size: 1.4rem; }
-.project:is(:hover, :focus-visible) .title, .github:hover { color: var(--blue); }
-.project:is(:hover, :focus-visible) .open {
+.project:has(.launch) .open { z-index: 1; }
+.project:is(:hover, :focus-within) .title, .github:hover { color: var(--blue); }
+.open:is(:hover, :focus-visible) {
   background: var(--blue);
   border-color: var(--blue);
   color: white;
-  transform: rotate(90deg);
 }
+.open svg { transition: transform .3s; }
+.open:is(:hover, :focus-visible) svg { transform: rotate(90deg); }
 
 .list { border-top: 1px solid var(--line); }
 .list li { border-bottom: 1px solid var(--line); }
@@ -276,6 +300,7 @@
   .list .category { display: none; }
   .list .project { grid-template-columns: 80px 1fr auto; }
   .list .description { display: none; }
+  .list .launch { margin-top: .3rem; font-size: .85rem; }
   .list .title { font-size: clamp(1.1rem, 4.7vw, 1.55rem); }
   .views button, .open { width: 36px; height: 36px; }
   .heading h2 { font-size: clamp(1.85rem, 8.2vw, 3.8rem); }

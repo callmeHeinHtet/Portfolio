@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FiArrowUpRight, FiGrid, FiList, FiPlus } from 'react-icons/fi'
-import { Image } from '@/components/Image'
 import type { Project } from '@/data/projects'
-import CaseStudyModal from './CaseStudyModal'
+import CaseStudyModal, { ProjectVisual } from './CaseStudyModal'
 import styles from './Work.module.css'
 
 const categories = {
@@ -61,33 +60,37 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       </span>
       <ul className={isList ? styles.list : styles.gallery}>
         {visible.map(project => {
-          const phone = project.aspect !== 'desktop'
+          const phone = !project.aspect || project.aspect === 'phone'
+          const visual = (
+            <ProjectVisual image={project.image} alt=""
+              sizes={isList ? '128px' : phone ? '(max-width: 760px) 30vw, 220px' : '(max-width: 760px) 85vw, 44vw'} />
+          )
+          const details = phone ? 'Open mobile preview' : 'Read case study'
           return (
-            <li key={project.title}>
-              <button className={styles.project} type="button" aria-haspopup="dialog"
+            <li key={project.title} className={styles.project}>
+              <span className={styles.cover} aria-hidden style={{
+                backgroundColor: project.accent,
+                viewTransitionName: `work-${projects.indexOf(project)}`,
+              }}>
+                {project.aspect === 'artwork' ? visual : (
+                  <span className={phone ? styles.mobile : styles.desktop}>{visual}</span>
+                )}
+              </span>
+              <span className={styles.caption}>
+                <span className={styles.title}>{project.title}</span>
+                <span className={styles.description}>{project.description}</span>
+                {project.action && (
+                  <a href={project.demo ?? project.link} className={styles.launch}>
+                    {project.action} <span className={styles.srOnly}>for {project.title}</span>
+                    <FiArrowUpRight aria-hidden />
+                  </a>
+                )}
+              </span>
+              <span className={styles.category}>{categories[project.category]}</span>
+              <button className={styles.open} type="button" aria-haspopup="dialog"
+                aria-label={details + ' for ' + project.title} title={details}
                 onClick={() => setSelected(project)}>
-                <span className={styles.cover} aria-hidden style={{
-                  backgroundColor: project.accent,
-                  viewTransitionName: `work-${projects.indexOf(project)}`,
-                }}>
-                  <span className={phone ? styles.mobile : styles.desktop}>
-                    <Image
-                      src={project.gallery?.[0]?.src ?? project.image}
-                      alt=""
-                      fill
-                      sizes={isList ? '128px' : phone ? '(max-width: 760px) 30vw, 220px' : '(max-width: 760px) 85vw, 44vw'}
-                    />
-                  </span>
-                </span>
-                <span className={styles.caption}>
-                  <span className={styles.title}>{project.title}</span>
-                  <span className={styles.description}>{project.description}</span>
-                </span>
-                <span className={styles.category}>{categories[project.category]}</span>
-                <span className={styles.open}>
-                  <span className={styles.srOnly}>{phone ? 'Open mobile preview' : 'Read case study'}</span>
-                  <FiPlus aria-hidden />
-                </span>
+                <FiPlus aria-hidden />
               </button>
             </li>
           )

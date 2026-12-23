@@ -2,6 +2,9 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import { FiArrowUpRight, FiGithub, FiX } from 'react-icons/fi'
+import BeatDeckCover from '@/app/beat-deck/Cover'
+import PixelPressCover from '@/app/pixel-press/Cover'
+import RestroFlowCover from '@/app/restroflow/Cover'
 import { Image } from '@/components/Image'
 import type { Project } from '@/data/projects'
 import PhonePreview from './PhonePreviewModal'
@@ -12,11 +15,32 @@ interface Props {
   onClose: () => void
 }
 
+const covers = {
+  'beat-deck': BeatDeckCover,
+  'pixel-press': PixelPressCover,
+  restroflow: RestroFlowCover,
+}
+
+export function ProjectVisual({ image, alt, sizes }: { image: Project['image']; alt: string; sizes: string }) {
+  if (typeof image === 'string') {
+    return <Image src={image} alt={alt} fill sizes={sizes} className={styles.screen} />
+  }
+  const Cover = covers[image.cover]
+  return <Cover />
+}
+
 export default function CaseStudyModal({ project, onClose }: Props) {
   const panel = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(0)
-  const phone = project.aspect !== 'desktop'
-  const gallery = project.gallery ?? []
+  const phone = !project.aspect || project.aspect === 'phone'
+  const gallery = project.demo === '/restroflow' ? [
+    {
+      src: project.image,
+      label: 'Landing',
+      caption: 'Follow a sample order from the restaurant to the kitchen and onto a hotel room bill. The demo uses fictional data.',
+    },
+    ...(project.gallery ?? []),
+  ] : project.gallery ?? []
   const shot = gallery[index]
   const url = project.demo || project.link
 
@@ -37,8 +61,8 @@ export default function CaseStudyModal({ project, onClose }: Props) {
         </header>
         <div className={styles.detail}>
           <div className={styles.links}>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              {phone ? 'Open in new tab' : 'Visit site'} <FiArrowUpRight aria-hidden />
+            <a href={url} target={project.action ? undefined : '_blank'} rel="noopener noreferrer">
+              {project.action ?? (phone ? 'Open in new tab' : 'Visit site')} <FiArrowUpRight aria-hidden />
             </a>
             {project.github && (
               <a href={project.github} target="_blank" rel="noopener noreferrer">
@@ -54,15 +78,15 @@ export default function CaseStudyModal({ project, onClose }: Props) {
                 {gallery.length > 1 && (
                   <div className={styles.filters} role="group" aria-label="Screenshots">
                     {gallery.map((item, i) => (
-                      <button type="button" key={item.src} onClick={() => setIndex(i)} aria-pressed={i === index}>
+                      <button type="button" key={item.label} onClick={() => setIndex(i)} aria-pressed={i === index}>
                         {item.label}
                       </button>
                     ))}
                   </div>
                 )}
                 <div className={styles.shot}>
-                  <Image src={shot?.src ?? project.image} alt={shot?.label ?? project.title} fill
-                    sizes="(max-width: 960px) 92vw, 880px" className={styles.screen} />
+                  <ProjectVisual image={shot?.src ?? project.image} alt={shot?.label ?? project.title}
+                    sizes="(max-width: 960px) 92vw, 880px" />
                 </div>
                 {shot && <figcaption aria-live="polite">{shot.caption}</figcaption>}
               </figure>

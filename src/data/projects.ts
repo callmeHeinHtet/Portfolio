@@ -4,6 +4,8 @@ export interface ProjectMetric {
   value: string;
 }
 
+type ProjectImage = string | { cover: 'beat-deck' | 'pixel-press' | 'restroflow' }
+
 /** A screenshot from inside the app, for the case-study modal. */
 export interface ProjectShot {
   src: string;
@@ -17,12 +19,14 @@ export interface Project {
   title: string;
   description: string;
   longDescription: string;
-  image: string;
+  image: ProjectImage;
   tags: string[];
   technologies: string[];
   features: string[];
   link: string;
   demo?: string;
+  /** Primary action for projects that can be tried directly in this portfolio. */
+  action?: string;
   github?: string;
   category: 'frontend' | 'fullstack' | 'mobile' | 'ai';
   status: 'completed' | 'in-progress' | 'concept';
@@ -39,7 +43,7 @@ export interface Project {
   // Frame shape for the showcase preview. Defaults to 'phone' (portrait
   // mobile screenshot in a 9:19 frame). Use 'desktop' for landscape web
   // screenshots — they get a 16:10 frame at a larger max-width.
-  aspect?: 'phone' | 'desktop';
+  aspect?: 'phone' | 'desktop' | 'artwork';
 }
 
 export const projects: Project[] = [
@@ -107,7 +111,7 @@ export const projects: Project[] = [
       'Restaurant orders and karaoke room charges on a single hotel bill.',
     longDescription:
       'I connected a restaurant’s point of sale to the hotel next door. Guests can order a meal and pay at checkout. Waiters can take orders offline, and retrying a charge leaves a single entry on the guest’s bill.',
-    image: 'images/RestroFlow.webp',
+    image: { cover: 'restroflow' },
     tags: [
       'Production System',
       'Systems Integration',
@@ -133,6 +137,8 @@ export const projects: Project[] = [
       'Five roles (admin / manager / waiter / kitchen / KTV) enforced at three independent layers — middleware redirects, per-handler session checks, and UI gating — plus constant-time PIN comparison with per-IP lockout on the KTV room pads, and an append-only audit log on every sensitive mutation, so "who voided that bill" always has an answer.',
     ],
     link: 'https://restroflow-mu.vercel.app',
+    demo: '/restroflow',
+    action: 'Try a sample order',
     category: 'fullstack',
     status: 'completed',
     accent: '#C2703F',
@@ -170,51 +176,56 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: 'Scion of the Underworld',
+    title: 'Beat Deck',
     description:
-      'A playable portfolio with a skill tree and keyboard controls.',
+      'A six-voice drum machine for making loops and saving them as WAV files.',
     longDescription:
-      'I turned my portfolio into a game menu with seven screens. You can browse projects, explore a skill tree and open the timeline with the arrow keys, Enter and Escape. A blade cuts through the old screen to reveal the next one. The entire interface runs in one HTML file.',
-    image: 'images/Scion.webp',
-    tags: [
-      'Game-Menu UI',
-      'Hand-Painted',
-      'Stateful SPA',
-      'Motion Design',
-      'Zero Dependencies',
-    ],
-    technologies: [
-      'Vanilla JS',
-      'View Transitions API',
-      'CSS clip-path',
-      'SVG filters',
-      'Cormorant Unicase / IM Fell',
-      'Gemini nano-banana (FAL)',
-      'sharp image pipeline',
-    ],
+      'I built a browser drum machine that lets you edit a beat while it plays. Start with a preset or clear the pads, change the tempo and tap out a rhythm. The hard part was getting the last hit to ring into the first beat when the file loops.',
+    image: { cover: 'beat-deck' },
+    tags: ['Audio synthesis', 'Sequencer', 'WAV export'],
+    technologies: ['TypeScript', 'React', 'Web Audio API', 'OfflineAudioContext'],
     features: [
-      'Single-viewport stateful menu — 7 screens swapped via a data-attribute state machine',
-      'Knife-cut curtain transition: a glowing blade slashes the screen and the halves fall away under gravity',
-      'Projects shown as Hades "Boons" with rarity tiers, painted sigils, and expand-to-detail',
-      'Mirror of Night skill tree with hand-cut gemstone rank orbs inside a painted oval frame',
-      'Four hand-painted "aspects" of me, generated and alpha-cut by a custom image pipeline',
-      'Controller-style nav on desktop (arrows / Enter / Esc) + a device-detected touch Back button',
-      'Painted-everything aesthetic: vellum noise, Greek-key borders, gold corner brackets, drifting embers',
-      'Responsive (phone + tablet) and tuned to Lighthouse 95+/100 across the board',
+      'Oscillators, filtered noise and short volume curves generate the drum sounds in the browser.',
+      'The audio clock schedules each hit a little ahead of time. The position lights can update independently of the rhythm.',
+      'The WAV exporter renders two bars and saves the second, so the tail of the previous bar is already present at the loop boundary.',
+      'On narrow screens the grid splits into two banks of eight steps, keeping all 16 steps available without horizontal scrolling.',
     ],
-    link: 'scion.html',
-    demo: 'scion.html',
-    github: 'https://github.com/callmeHeinHtet/Portfolio',
+    link: '/beat-deck',
+    action: 'Make a beat',
     category: 'frontend',
     status: 'completed',
-    accent: '#f5c44a',
-    panelBg: '#160b1f',
-    aspect: 'desktop',
+    aspect: 'artwork',
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'SCREENS', value: '07' },
-      { label: 'DEPS', value: '00' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'VOICES', value: '6' },
+      { label: 'STEPS', value: '16' },
+      { label: 'TEMPO', value: '60–190 BPM' },
+      { label: 'EXPORT', value: '16-bit WAV' },
+    ],
+  },
+  {
+    title: 'Pixel Press',
+    description:
+      'Turn a photo into pixel art with six color palettes and adjustable dithering.',
+    longDescription:
+      'I built a small image editor to explore how a handful of colors can suggest a whole landscape. Try the sunset scene or drop in a photo. You can change the resolution, compare palettes and save a crisp PNG without uploading your image.',
+    image: { cover: 'pixel-press' },
+    tags: ['Pixel art', 'Image processing', 'PNG export'],
+    technologies: ['TypeScript', 'React', 'Canvas API', 'File API'],
+    features: [
+      'The editor scales the image to a small grid, preserving its proportions. Each pixel takes the closest palette color, with extra weight given to differences in green.',
+      'Optional Floyd–Steinberg dithering spreads the color error across neighboring pixels to suggest intermediate shades.',
+      'The preview and download use the same canvas. Integer scaling with smoothing disabled keeps each pixel square in the exported PNG.',
+    ],
+    link: '/pixel-press',
+    action: 'Open the editor',
+    category: 'frontend',
+    status: 'completed',
+    aspect: 'artwork',
+    metrics: [
+      { label: 'PALETTES', value: '6' },
+      { label: 'RESOLUTION', value: '32–256 px' },
+      { label: 'SCALE', value: '1×–12×' },
+      { label: 'EXPORT', value: 'PNG' },
     ],
   },
   {

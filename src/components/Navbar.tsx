@@ -5,7 +5,7 @@ import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 import Flower from './Flower'
 
 const links = [
-  ['Skills', '#skills'],
+  ['Arcade', '#arcade'],
   ['Work', '#projects'],
   ['About', '#about'],
   ['Résumé', '/resume.pdf'],

@@ -173,7 +173,7 @@ export default function Hero() {
             <KineticTitle stage={stage} gravity={tool === 'Gravity'} exit={leaveTool} />
             <p className="intro">I build web and mobile apps, from hotel booking systems to AI tools that split the dinner bill.</p>
             <div className="hero-actions">
-              <a className="pill primary" href="#skills">Explore skills <FiArrowDown aria-hidden /></a>
+              <a className="pill primary" href="#arcade">Play a game <FiArrowDown aria-hidden /></a>
               <button type="button" className="inspect" aria-pressed={inspecting} onClick={() => {
                 setTool('Move')
                 setInspecting(!inspecting)

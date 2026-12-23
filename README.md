@@ -15,7 +15,16 @@ Open [localhost:3000](http://localhost:3000). Use `npm run lint` and `npm run bu
 
 The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in the server environment to enable delivery. Without them the endpoint returns 503. Keep local credentials in the ignored `.env.local` file. The app requires a server for both API routes.
 
-## Skill playground
+## Interactive projects
+
+- **Rooftop Rush** runs in the homepage arcade. Tap or press Space to jump, jump again in midair and press Escape to pause. Hitboxes displays the same bounds as the collision checks. Only the high score is saved in local storage.
+- **Beat Deck** at `/beat-deck` schedules six synthesized instruments on the Web Audio clock and renders a single loop to a WAV file.
+- **Pixel Press** at `/pixel-press` maps a local photo or a built-in scene to a limited palette with optional Floyd–Steinberg dithering. The browser handles image processing and PNG export.
+- **RestroFlow** at `/restroflow` shares its landing page layout with the gallery cover. The room photo comes from the Aung Naing Thu hotel project. The sample ticket is local to the page. Only the staff sign-in link leads to the separate restaurant system.
+
+## Previous demos
+
+The earlier demo components remain in source for reuse. The homepage no longer loads them.
 
 - **AI** runs a small neural network locally. See inside displays the 16 × 16 input grid and three highest scores as the visitor draws. Drawing input stays in the browser. The weights in `public/pendigits.bin` were trained on augmented strokes from E. Alpaydin and F. Alimoglu’s [UCI PenDigits dataset](https://doi.org/10.24432/C5MG6K), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To retrain, run `python tools/train_digits.py` with NumPy, OpenCV and gzip installed. The site runs without Python.
 - **Frontend** lets visitors drag and release an SVG flower. A damped spring supplies the keyframes for the Web Animations API. The motion honors reduced-motion preferences.
@@ -23,6 +32,6 @@ The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMA
 
 ## Work and assets
 
-Edit `src/data/projects.ts` to change projects, categories, case studies and optional screenshot galleries. Put optimized images in `public/images`. Use `aspect: 'desktop'` for landscape projects. The other projects open in phone previews. Only use public or seeded data for screenshots.
+Edit `src/data/projects.ts` to change projects, categories, case studies and optional screenshot galleries. Put optimized images in `public/images`. Use `aspect: 'desktop'` for desktop frames or `aspect: 'artwork'` for a full-bleed cover. The default preview is a phone. Only use public or seeded data for screenshots.
 
-The résumé is served from `public/resume.pdf`. The earlier game menu remains available at `/scion.html`. Fonts are served locally through Fontsource.
+The résumé is served from `public/resume.pdf`. Fonts are served locally through Fontsource.

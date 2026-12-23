@@ -1,0 +1,107 @@
+.page, .landing, .thumbnail {
+  --cream: #fff4de;
+  --copper: #ffa06d;
+  --brown: #231914;
+  --serif: 'Fraunces Variable', Georgia, serif;
+  background: var(--brown);
+  color: var(--cream);
+  display: block;
+  font-family: var(--sans);
+}
+.landing, .thumbnail {
+  position: relative;
+  width: 100%;
+  max-width: 1550px;
+  margin: auto;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 84% 66%, #523128, var(--brown) 58%);
+}
+.thumbnail { height: 100%; overflow: hidden; }
+.hero { display: block; padding: 0 7cqw; min-height: 62.5cqw; font-size: 1.16cqw; letter-spacing: -.018em; }
+.header, .logo, .login, .actions, .actions > *, .type, .receipt > span, .receipt > strong {
+  display: flex; align-items: center; gap: .6em;
+}
+.header { height: 7.5cqw; gap: 3cqw; border-bottom: 1px solid #fff4de33; font-weight: 550; }
+.logo { font: 580 2.38cqw/1 var(--serif); letter-spacing: -.06em; gap: .3em; margin-right: auto; }
+.logo svg { font-size: 1.24em; color: var(--copper); }
+.login { border: 1px solid #ffb48c99; border-radius: 4em; padding: .69em 1.36em; color: #ffc39e; }
+.header a:hover, .actions a:hover { color: var(--copper); }
+.layout { display: grid; grid-template-columns: 1fr 43%; align-items: center; min-height: 55cqw; }
+.landing .layout { min-height: clamp(49cqw, 100svh - 7.5cqw, 55cqw); }
+.landing .hero { min-height: 0; }
+.type { font-size: 1.02cqw; text-transform: uppercase; font-weight: 600; letter-spacing: .15em; color: var(--copper); }
+.type::before { content: ''; width: 2.4em; border-top: .1em solid; }
+.headline { display: block; margin-block: 2.2cqw; font: 430 8cqw/.97 var(--serif); letter-spacing: -.061em; }
+.headline em { color: var(--copper); font-weight: 400; }
+.description { display: block; max-width: 35cqw; min-height: 4.6cqw; font-size: 1.46cqw; line-height: 1.51; color: #e2ccbc; }
+.actions { margin-top: 2.5cqw; gap: 2.3cqw; font-weight: 650; font-size: 1.29cqw; }
+.action { color: var(--brown); background: var(--copper); border-radius: 3em; padding: 1em 1.6em; gap: 1em; }
+.action:hover { background: var(--cream); }
+.hint { font-size: .9em; color: #edcbad; font-weight: 500; }
+.picture { display: block; position: relative; height: 42cqw; margin-right: 1cqw; }
+.picture img {
+  object-fit: cover; object-position: 43% center; border-radius: 30cqw 30cqw 3cqw 3cqw;
+  filter: saturate(.84) sepia(.29) contrast(1.08) brightness(.86);
+}
+.picture::after {
+  content: ''; position: absolute; inset: -1.1cqw; border: 1px solid #e0a37477;
+  border-radius: 30cqw 30cqw 4.1cqw 4.1cqw; pointer-events: none;
+}
+.receipt {
+  position: absolute; bottom: -2cqw; right: -3.5cqw; z-index: 1; transform: rotate(6deg);
+  color: var(--brown); background: #fff5db; padding: 1.7cqw; width: 21.5cqw;
+  box-shadow: 0 1.7cqw 4cqw #150c09a8; font: 500 1.14cqw/1.6 ui-monospace, monospace;
+  letter-spacing: -.05em;
+}
+.receipt::before, .receipt::after {
+  content: ''; position: absolute; inset: auto 0 99% 0; height: .5cqw;
+  background: linear-gradient(135deg, transparent 32%, #fff5db 33% 66%, transparent 67%) top / 1cqw 1cqw,
+              linear-gradient(45deg, transparent 32%, #fff5db 33% 66%, transparent 67%) top / 1cqw 1cqw;
+}
+.receipt::after { top: 99%; bottom: auto; transform: rotate(180deg); }
+.receipt > span, .receipt > strong { justify-content: space-between; }
+.receiptTitle { font: 600 2.36cqw/1 var(--serif); letter-spacing: -.055em; }
+.receipt > strong, .receiptTitle { padding-block: .5cqw .86cqw; border-bottom: .09cqw dashed #836b60; margin-bottom: .8cqw; }
+.receipt > strong { margin: .8cqw 0 0; padding: .8cqw 0 0; font-size: 1.15em; border: 0; border-top: .09cqw dashed #836b60; }
+.receipt .stamp {
+  display: block; width: fit-content; margin: 1.1cqw auto 0; padding: .05em .66em;
+  border: .16cqw solid; color: #b1411c; transform: rotate(-6deg); font-weight: 900;
+  font-size: 1.2cqw; text-transform: uppercase; letter-spacing: .07em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing .receipt { animation: print .36s ease-out; }
+}
+@keyframes print { from { opacity: .25; transform: translateY(-4%) rotate(0); } }
+.screens { background: var(--cream); color: var(--brown); text-align: center; padding: clamp(46px, 6vw, 95px) 5vw; }
+.screens h2 { font: 470 clamp(2rem, 5.2vw, 5.5rem)/1.1 var(--serif); letter-spacing: -.05em; }
+.screens > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 28px auto 18px; }
+.screens button { padding: .66em 1.33em; border: 1px solid #37160460; border-radius: 2em; font-weight: 620; }
+.screens button[aria-pressed=true] { background: var(--brown); color: var(--cream); }
+.screens button:hover { border-color: var(--brown); }
+.screens figcaption { text-wrap: balance; margin-bottom: 28px; }
+.screens img { max-width: min(100%, 1000px); height: auto; margin: auto; border-radius: 1.2vw; box-shadow: 0 14px 38px #48251226; }
+.screens > a { display: inline-flex; gap: 8px; align-items: center; font-weight: 650; margin-top: 42px; }
+.screens > a:hover { text-decoration: underline; }
+@media (min-width: 761px) and (max-width: 1050px) {
+  .landing .hero, .landing .actions { font-size: 1.52cqw; }
+  .landing .description { font-size: 1.69cqw; width: 42cqw; max-width: none; }
+}
+@media (max-width: 760px) {
+  .landing .header { height: 76px; font-size: 14px; }
+  .landing .header a:not(.login) { display: none; }
+  .landing .logo { font-size: clamp(22px, 6vw, 32px); }
+  .landing .login { font-size: clamp(12px, 3.3vw, 16px); padding: .72em 1em; }
+  .landing .layout { display: flex; flex-direction: column; gap: 34px; align-items: stretch; padding: 38px 0 72px; }
+  .landing .type { font-size: 11px; }
+  .landing .headline { margin-block: 20px; font-size: clamp(54px, 14vw, 84px); }
+  .landing .description { font-size: 16px; max-width: 39ch; text-wrap: pretty; }
+  .landing .actions { gap: 5cqw; margin-top: 24px; font-size: clamp(13px, 3.6vw, 16px); }
+  .landing .action { padding: .92em 1.27em; flex-shrink: 0; }
+  .landing .picture { margin: auto; width: 78cqw; height: 80cqw; }
+  .landing .picture img { border-radius: 50cqw 50cqw 6cqw 6cqw; }
+  .landing .picture::after { border-radius: 50cqw 50cqw 7cqw 7cqw; }
+  .landing .receipt { font-size: 3.1cqw; width: 55cqw; padding: 3.5cqw; bottom: -7cqw; }
+  .landing .receiptTitle { font-size: 5cqw; margin-bottom: 2cqw; padding-bottom: 2cqw; }
+  .landing .stamp { font-size: 2.8cqw; margin-top: 2cqw; }
+  .screens button { padding-inline: .85em; font-size: .88rem; }
+}
