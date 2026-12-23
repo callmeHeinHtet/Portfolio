@@ -54,7 +54,7 @@ export function Front({ order }: { order?: Order }) {
     <Frame className={order ? s.landing : s.thumbnail}>
       <Nav className={s.header}>
         <span className={s.logo}><Mark />RestroFlow</span>
-        <span className={s.tag}>Restaurant &amp; KTV POS</span>
+        <span className={s.tag}>Restaurant POS</span>
         {order ? <>
           <a href="#screens">{tour}</a>
           <a className={s.back} href="/#projects">Portfolio</a>

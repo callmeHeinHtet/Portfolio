@@ -1,4 +1,3 @@
-
 export interface ProjectMetric {
   label: string;
   value: string;
@@ -108,7 +107,7 @@ export const projects: Project[] = [
   {
     title: 'RestroFlow',
     description:
-      'Restaurant orders and karaoke room charges on a single hotel bill.',
+      'A restaurant POS that lets hotel guests charge meals to their room.',
     longDescription:
       'I connected a restaurant’s point of sale to the hotel next door. Guests can order a meal and pay at checkout. Waiters can take orders offline, and retrying a charge leaves a single entry on the guest’s bill.',
     image: { cover: 'restroflow' },
@@ -133,8 +132,8 @@ export const projects: Project[] = [
       'Charges post to the hotel folio idempotently. Every post carries the order\'s own identity as an externalRef; the hotel dedupes on it and answers deduped: true if it has seen it before. A double-click, a retry, or an offline replay can never bill a guest twice for the same meal. Verified against the live contract end-to-end — 17/17 assertions, including the same ref twice leaving exactly one charge row.',
       'Settlement runs in reverse, automatically. When the hotel marks a booking checked out it calls back into the POS to flip every room charge on that booking to settled. The call is fire-and-forget on a 5s timeout, so a POS that is slow or down can never delay or fail a guest checkout — and a manual settle endpoint stays as the fallback for charges posted while the callback was unavailable.',
       'Offline order-taking with an IndexedDB write outbox. Orders and payments taken without a connection queue locally and replay FIFO on reconnect; the operation id doubles as the idempotency key, so the create endpoint returns the existing order unchanged if that id already landed. No external sync library — the whole thing is a few hundred lines.',
-      'Rate limiting keyed per user, not per IP. Every device in the building — waiter tablets, the kitchen display, the cashier, the KTV pads — leaves the same WiFi through one NAT address, so an IP-keyed limit hands the entire restaurant a single shared budget and starts throttling the floor at the exact moment it is busiest. Load-tested against a local Docker copy of the schema: 8 concurrent waiters running 32 full order cycles, 160/160 requests clean, p50 32ms, no deadlocks or order-number races.',
-      'Five roles (admin / manager / waiter / kitchen / KTV) enforced at three independent layers — middleware redirects, per-handler session checks, and UI gating — plus constant-time PIN comparison with per-IP lockout on the KTV room pads, and an append-only audit log on every sensitive mutation, so "who voided that bill" always has an answer.',
+      'Each staff account has its own request limit so waiters, kitchen staff and cashiers can share the same Wi-Fi. Eight simulated waiters completed 160 order cycles without a failure in a local load test.',
+      'Role-based access keeps admin, manager, waiter and kitchen tools separate. An audit log records who changed or voided an order.',
     ],
     link: 'https://restroflow-mu.vercel.app',
     demo: '/restroflow',
@@ -148,29 +147,24 @@ export const projects: Project[] = [
     // the live POS holds the restaurant's real trading data.
     gallery: [
       {
-        src: 'images/rf-pos.webp',
+        src: 'images/rf-pos.jpg',
         label: 'POS',
-        caption: 'Waiter POS — the floor at a glance: 9 tables in use, 3 free, each showing seats and open orders. One tap opens a table.',
+        caption: 'The dining room shows each table’s status, capacity and open orders. Select a table to start an order or add a dish.',
       },
       {
-        src: 'images/rf-kitchen.webp',
+        src: 'images/rf-kitchen.jpg',
         label: 'Kitchen',
-        caption: 'Kitchen display — live tickets per table with the waiter who took them, item counts, and a running wait timer. Cooks never touch a keyboard.',
+        caption: 'The kitchen display groups dishes by table and tracks wait times. Cooks can filter by station, mark items ready and print tickets.',
       },
       {
-        src: 'images/rf-dashboard.webp',
+        src: 'images/rf-dashboard.jpg',
         label: 'Dashboard',
-        caption: 'Owner dashboard — takings, average order value, hourly revenue and the day\'s top sellers, all in MMK.',
-      },
-      {
-        src: 'images/rf-ktv.webp',
-        label: 'KTV',
-        caption: 'KTV room pad — guests enter a room PIN to open a tab and order without a waiter. PIN check is constant-time with a per-IP lockout.',
+        caption: 'The dashboard tracks sales in kyat, orders by hour and the day’s most popular dishes. All figures shown are sample data.',
       },
     ],
     metrics: [
       { label: 'YEAR', value: '2026' },
-      { label: 'ROLES', value: '05' },
+      { label: 'ROLES', value: '04' },
       { label: 'CONTRACT', value: '17/17' },
       { label: 'STATUS', value: 'LIVE' },
     ],

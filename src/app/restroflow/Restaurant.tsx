@@ -11,7 +11,6 @@ const areas = [
   ['Dining room', 'Pick a free table and take an order. If the Wi-Fi drops, the waiter’s device saves the ticket until it reconnects.'],
   ['Kitchen', 'The kitchen sees each table’s dishes and wait time. When a cook marks a dish ready, the waiter gets the signal.'],
   ['Dashboard', 'The owner can follow hourly sales and see which dishes are selling during the lunch rush.'],
-  ['Karaoke', 'Guests enter their room PIN to order drinks and snacks. The cashier can add their karaoke time to the same bill.'],
 ]
 
 const initial = menu.map(item => item.quantity)
@@ -42,7 +41,7 @@ export default function Restaurant({ login, screens }: { login: string; screens:
       <section id="screens" className={s.screens}>
         <div>
           <h2>Inside RestroFlow</h2>
-          <p>At Aung Naing Thu Hotel in Pyapon, guests can put lunch and karaoke on their room bill and pay at checkout.</p>
+          <p>Guests at Aung Naing Thu Hotel in Pyapon can charge a meal to their room and pay at checkout.</p>
         </div>
         <div role="group" aria-label="App screens" className={s.choices}>
           {screens.map(({ label }, i) => (

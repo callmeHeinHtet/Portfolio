@@ -2,7 +2,7 @@ import { projects } from '@/data/projects'
 import Restaurant from './Restaurant'
 
 export const metadata = {
-  title: 'RestroFlow · Restaurant and karaoke POS',
+  title: 'RestroFlow · Restaurant POS',
   description: 'Follow a sample restaurant order from the dining room to the kitchen and the guest’s hotel bill.',
 }
 
