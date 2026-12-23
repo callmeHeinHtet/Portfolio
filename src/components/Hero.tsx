@@ -1,9 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { FiArrowDown, FiCode, FiGithub, FiGlobe, FiLinkedin, FiMail } from 'react-icons/fi'
+import { FiArrowDown, FiCode, FiEdit2, FiGithub, FiGlobe, FiLinkedin, FiMail, FiMove, FiRotateCcw, FiSliders } from 'react-icons/fi'
+import { TbMagnet } from 'react-icons/tb'
 import Inspector from './Inspector'
+import KineticTitle from './KineticTitle'
+import InkLayer from './InkLayer'
+import StylePanel, { defaultStyle } from './StylePanel'
+
+const tools = [
+  { name: 'Move', Icon: FiMove, help: 'Drag a letter and let go' },
+  { name: 'Draw', Icon: FiEdit2, help: 'Draw on this page' },
+  { name: 'Gravity', Icon: TbMagnet, help: 'Drop the headline' },
+  { name: 'Style', Icon: FiSliders, help: 'Edit the live CSS' },
+] as const
+type Tool = typeof tools[number]['name']
 
 const formatTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit',
@@ -83,11 +95,74 @@ function Character({ pixel, toggle }: { pixel: boolean; toggle: () => void }) {
 export default function Hero() {
   const [pixel, setPixel] = useState(false)
   const [inspecting, setInspecting] = useState(false)
+  const [tool, setTool] = useState<Tool>('Move')
+  const [style, setStyle] = useState(defaultStyle)
+  const [hasInk, setHasInk] = useState(false)
+  const [inkVersion, setInkVersion] = useState(0)
+  const stage = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLDivElement>(null)
+  const canReset = hasInk || pixel || tool !== 'Move' || style !== defaultStyle
+
+  useEffect(() => {
+    const root = document.documentElement.style
+    for (const [key, value] of Object.entries(style)) root.setProperty(key, String(value))
+    return () => Object.keys(style).forEach(key => root.removeProperty(key))
+  }, [style])
+
+  const leaveTool = useCallback(() => {
+    dock.current?.querySelector<HTMLButtonElement>('.tools [aria-pressed="true"]')?.focus({ preventScroll: true })
+    setTool('Move')
+  }, [])
+
+  useEffect(() => {
+    if (tool === 'Move') return
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') leaveTool()
+    }
+    function outside(event: PointerEvent) {
+      if (tool === 'Style' && !dock.current?.contains(event.target as Node)) setTool('Move')
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setTool('Move')
+    })
+    observer.observe(stage.current!)
+    document.addEventListener('keydown', dismiss)
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('keydown', dismiss)
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [tool, leaveTool])
+
+  function select(next: Tool) {
+    setInspecting(false)
+    if (next === 'Style') setPixel(false)
+    // Bring the interaction back into view when the toolbar was reached by scrolling.
+    if (window.scrollY > 4 && (next !== tool || next === 'Move')) {
+      stage.current?.scrollIntoView({ block: 'start' })
+    }
+    setTool(next === tool ? 'Move' : next)
+    if (next === 'Move' && tool === 'Move' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stage.current?.querySelectorAll('[data-letter]').forEach((el, i) => {
+        el.animate([{ transform: 'none' }, { transform: 'translateY(-.17em) rotate(8deg)' }, { transform: 'none' }],
+          { duration: 340, delay: i * 30 })
+      })
+    }
+  }
+
+  function reset() {
+    setTool('Move')
+    setPixel(false)
+    setInspecting(false)
+    setStyle(defaultStyle)
+    setInkVersion(v => v + 1)
+  }
 
   return (
-    <section id="home" className={pixel ? 'hero pixel-mode' : 'hero'} aria-label="Introduction">
+    <section id="home" data-tool={tool} className={pixel ? 'hero pixel-mode' : 'hero'} aria-label="Introduction">
       <div className="wrap hero-inner">
-        <div className="hero-stage">
+        <div className="hero-stage" ref={stage}>
           <div className="hero-copy">
             <p className="hello">
               <svg aria-hidden="true" viewBox="0 0 40 46" fill="none">
@@ -95,25 +170,41 @@ export default function Hero() {
               </svg>
               Hey, I’m Hein Htet Soe!
             </p>
-            <h1>Full-stack<br /><span>Developer<span className="period">.</span>
-              <svg className="swash" aria-hidden="true" viewBox="0 0 476 34" preserveAspectRatio="none">
-                <path d="M4 25Q236 -9 469 10C485 12 470 15 449 15Q234 7 37 30Q-11 36 4 25Z" />
-                <path d="M93 31Q212 12 395 18L345 20Q191 22 108 33Z"/>
-              </svg>
-            </span></h1>
+            <KineticTitle stage={stage} gravity={tool === 'Gravity'} exit={leaveTool} />
             <p className="intro">I build web and mobile apps, from hotel booking systems to AI tools that split the dinner bill.</p>
             <div className="hero-actions">
               <a className="pill primary" href="#skills">Explore skills <FiArrowDown aria-hidden /></a>
-              <button type="button" className="inspect" aria-pressed={inspecting} onClick={() => setInspecting(!inspecting)}>
+              <button type="button" className="inspect" aria-pressed={inspecting} onClick={() => {
+                setTool('Move')
+                setInspecting(!inspecting)
+              }}>
                 <FiCode aria-hidden /> Inspect page
               </button>
             </div>
           </div>
-          <Character pixel={pixel} toggle={() => setPixel(!pixel)} />
+          <Character pixel={pixel} toggle={() => {
+            setTool('Move')
+            setPixel(!pixel)
+          }} />
+          <InkLayer key={inkVersion} active={tool === 'Draw'} onChange={setHasInk} close={leaveTool} />
         </div>
         <div className="hero-base">
           <LocalTime />
-          <a href="#skills" className="scroll-hint" aria-label="Scroll to skills"><FiArrowDown /></a>
+          <div className="desk" ref={dock}>
+            {tool === 'Style' && <div className="style-popup">
+              <StylePanel value={style} onChange={setStyle} close={leaveTool} />
+            </div>}
+            <div className="tools" role="group" aria-label="Play with the homepage">
+              {tools.map(({ name, Icon, help }) => (
+                <button type="button" key={name}
+                  onClick={() => select(name)} aria-pressed={tool === name} aria-label={name} data-hint={help}>
+                  <Icon aria-hidden /> {name}
+                </button>
+              ))}
+              <button className="reset" type="button" disabled={!canReset && !inspecting}
+                onClick={reset} title="Reset the page" aria-label="Reset the page"><FiRotateCcw /></button>
+            </div>
+          </div>
           <div className="socials">
             <a href="https://github.com/callmeHeinHtet" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><FiGithub /></a>
             <a href="https://www.linkedin.com/in/hein-htet-soe-2015b334b/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><FiLinkedin /></a>

@@ -2,6 +2,8 @@
 
 A Next.js 14 and TypeScript portfolio. The opening illustration switches between a sketch and pixel art. The page inspector reads element dimensions and typography as visitors move through the page.
 
+The homepage toolbar lets visitors pull and release headline letters, draw SVG strokes, drop and throw the letters with Matter.js, or edit and copy live CSS variables. The physics engine loads only when someone selects Gravity. Escape exits the active tool. Reset clears visitor edits, which stay in memory until the page reloads.
+
 ## Local development
 
 ```sh
@@ -15,7 +17,7 @@ The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMA
 
 ## Skill playground
 
-- **AI** runs a small neural network locally. Drawing input stays in the browser. The weights in `public/pendigits.bin` were trained on augmented strokes from E. Alpaydin and F. Alimoglu’s [UCI PenDigits dataset](https://doi.org/10.24432/C5MG6K), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To retrain, run `python tools/train_digits.py` with NumPy, OpenCV and gzip installed. The site runs without Python.
+- **AI** runs a small neural network locally. See inside displays the 16 × 16 input grid and three highest scores as the visitor draws. Drawing input stays in the browser. The weights in `public/pendigits.bin` were trained on augmented strokes from E. Alpaydin and F. Alimoglu’s [UCI PenDigits dataset](https://doi.org/10.24432/C5MG6K), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). To retrain, run `python tools/train_digits.py` with NumPy, OpenCV and gzip installed. The site runs without Python.
 - **Frontend** lets visitors drag and release an SVG flower. A damped spring supplies the keyframes for the Web Animations API. The motion honors reduced-motion preferences.
 - **Backend** submits a baht amount and a party size to `POST /api/split`. The handler computes shares in whole satang without storing data. For example, `{"amount":"100.00","people":3}` returns `{"totalSatang":10000,"sharesSatang":[3334,3333,3333]}`.
 

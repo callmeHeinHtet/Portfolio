@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { FiRefreshCw, FiX } from 'react-icons/fi'
+import { FiEdit2, FiGrid, FiRefreshCw, FiX } from 'react-icons/fi'
 import styles from './DigitDemo.module.css'
 
 type Stroke = [number, number][]
+type Prediction = { digit: number; score: number }
 
 // Samples pass through exactly the same classifier as drawings.
 const samples: Stroke[][] = [
@@ -19,6 +20,22 @@ const inputs = 16 * 16
 const hidden = 96
 const weightCount = (inputs + 1) * hidden + (hidden + 1) * 10
 
+function rank(logits: Float32Array): Prediction[] {
+  // Subtract the maximum before exponentiating so large logits don't overflow.
+  const values = Array.from(logits)
+  const max = Math.max(...values)
+  const exps = values.map(value => Math.exp(value - max))
+  const total = exps.reduce((sum, value) => sum + value, 0)
+  return exps.map((value, digit) => ({ digit, score: value / total }))
+    .sort((a, b) => b.score - a.score).slice(0, 3)
+}
+
+function scoreLabel(score: number) {
+  if (score < .001) return '<0.1%'
+  if (score > .999) return '>99.9%'
+  return (score * 100).toFixed(1) + '%'
+}
+
 function classify(strokes: Stroke[], weights: Float32Array, ctx: CanvasRenderingContext2D) {
   // Normalizing the paths before rasterizing keeps small and large digits comparable.
   let left = 200, top = 200, right = 0, bottom = 0
@@ -31,10 +48,11 @@ function classify(strokes: Stroke[], weights: Float32Array, ctx: CanvasRendering
     }
   }
   const span = Math.max(right - left, bottom - top)
-  if (span < 8) return null
-
   ctx.clearRect(-8, -8, 16, 16)
+  if (span < 8) return []
+
   ctx.lineWidth = 2
+  ctx.strokeStyle = '#2946f6'
   ctx.lineCap = ctx.lineJoin = 'round'
   for (const path of strokes) {
     ctx.beginPath()
@@ -58,8 +76,7 @@ function classify(strokes: Stroke[], weights: Float32Array, ctx: CanvasRendering
     })
   }
   const features = layer(ink, hidden, 0).map(x => Math.max(0, x))
-  const scores = layer(features, 10, (inputs + 1) * hidden)
-  return scores.reduce((best, value, i) => value > scores[best] ? i : best, 0)
+  return rank(layer(features, 10, (inputs + 1) * hidden))
 }
 
 export default function DigitDemo() {
@@ -67,7 +84,9 @@ export default function DigitDemo() {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [strokes, setStrokes] = useState<Stroke[]>([])
-  const [guess, setGuess] = useState<number | null>(null)
+  const [top, setTop] = useState<Prediction[]>([])
+  const [inspect, setInspect] = useState(false)
+  const detailsId = useId()
   const input = useRef<HTMLCanvasElement>(null)
   const sampleIndex = useRef(0)
   const isSample = useRef(false)
@@ -90,7 +109,7 @@ export default function DigitDemo() {
     const ctx = input.current?.getContext('2d', { willReadFrequently: true })
     if (!ctx || !model) return
     ctx.setTransform(1, 0, 0, 1, 8, 8)
-    setGuess(classify(strokes, model, ctx))
+    setTop(classify(strokes, model, ctx))
   }, [strokes, model])
 
   function draw(event: PointerEvent<SVGSVGElement>) {
@@ -120,11 +139,12 @@ export default function DigitDemo() {
   }
 
   return (
-    <div className={styles.demo}>
-      <canvas hidden ref={input} width={16} height={16} />
+    <div className={styles.demo} data-inspect={inspect}>
       <div className={styles.stage}>
         <div className={styles.pad}>
-          {!strokes.length && <span>Draw a digit<br />0–9</span>}
+          {!strokes.length && (
+            <span aria-hidden="true"><FiEdit2 />Draw here!<em>One digit, 0–9</em></span>
+          )}
           <svg
             viewBox="0 0 200 200"
             aria-label="Draw one digit with a mouse, pen or finger, or use Try sample below."
@@ -145,15 +165,37 @@ export default function DigitDemo() {
           <path d="M3 29Q26 1 65 22M51 6L66 22 46 29" fill="none" stroke="currentColor"
             strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        {failed ? (
-          <button type="button" className={styles.retry} onClick={() => { setFailed(false); setAttempt(attempt + 1) }}>
-            Reload model
-          </button>
-        ) : (
-          <output className={styles.result} aria-live="polite" aria-atomic="true">
-            {model ? 'My guess' : 'Loading…'} <strong>{guess ?? '?'}</strong>
-          </output>
-        )}
+        <div className={styles.readout}>
+          {failed ? (
+            <button type="button" className={styles.retry} onClick={() => { setFailed(false); setAttempt(attempt + 1) }}>
+              Reload model
+            </button>
+          ) : (
+            <output className={styles.result} aria-live="polite" aria-atomic="true">
+              {model ? 'My guess' : 'Loading…'} <strong>{top[0]?.digit ?? '?'}</strong>
+            </output>
+          )}
+          <div className={styles.inside} hidden={!inspect} id={detailsId}>
+            <figure>
+              <figcaption>16 × 16 input</figcaption>
+              <canvas ref={input} width={16} height={16} aria-label="Ink in each cell of the model input" />
+            </figure>
+            <div className={styles.scores}>
+              Top scores
+              {top.length ? (
+                <ol>
+                  {top.map(({ digit, score }) => (
+                    <li key={digit}>
+                      <b>{digit}</b>
+                      <span aria-hidden="true"><i style={{ width: (score * 100) + '%' }} /></span>
+                      {scoreLabel(score)}
+                    </li>
+                  ))}
+                </ol>
+              ) : <p>Start drawing to see live scores.</p>}
+            </div>
+          </div>
+        </div>
       </div>
       <div className={styles.actions}>
         <button type="button" onClick={() => {
@@ -161,11 +203,15 @@ export default function DigitDemo() {
           isSample.current = true
           setStrokes(samples[sampleIndex.current++ % samples.length])
         }}><FiRefreshCw aria-hidden="true" /> Try sample</button>
-        <button type="button" disabled={!strokes.length} onClick={() => {
+        <button type="button" className={styles.clear} disabled={!strokes.length} onClick={() => {
           activePointer.current = null
           setStrokes([])
         }}>
           <FiX aria-hidden="true" /> Clear
+        </button>
+        <button type="button" className={styles.toggle} aria-expanded={inspect} aria-controls={detailsId}
+          onClick={() => setInspect(!inspect)}>
+          <FiGrid aria-hidden="true" /> {inspect ? 'Hide details' : 'See inside'}
         </button>
       </div>
       <small>Trained on <a href="https://doi.org/10.24432/C5MG6K" target="_blank" rel="noreferrer"

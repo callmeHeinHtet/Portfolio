@@ -1,0 +1,64 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.layer[data-active="true"] .surface {
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.surface path { pointer-events: none; }
+.palette {
+  position: sticky;
+  top: calc(var(--nav-height) + 4px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 6px;
+  background: white;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 2px 3px var(--ink);
+  pointer-events: auto;
+  user-select: none;
+}
+.palette button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 19px;
+  outline-offset: 0;
+}
+.palette button:hover:enabled { background: var(--paper); color: var(--blue); }
+.palette button:disabled { opacity: .35; }
+.palette svg { stroke-width: 2.3; }
+.separator { height: 20px; width: 1px; background: var(--line); margin-inline: 4px; }
+.swatch {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+}
+.palette [aria-pressed="true"] .swatch {
+  box-shadow: 0 0 0 3px white, 0 0 0 5px var(--ink);
+}
+@media (max-width: 760px) {
+  .palette button { width: min(11.4vw, 42px); height: 38px; }
+  .swatch { width: 21px; height: 21px; }
+}
