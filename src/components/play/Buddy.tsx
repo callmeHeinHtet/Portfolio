@@ -4,9 +4,15 @@ import { useEffect, useRef, type MutableRefObject } from 'react'
 import { drawBuddy, type Pose } from './buddyArt'
 import { advance, clamp, leap, type Body, type Point, type World } from './buddyMotion'
 import { createSpeech } from './buddySpeech'
+import { returnToLaptop } from './returnToLaptop'
 import styles from './Buddy.module.css'
 
-type Props = { lines: MutableRefObject<Point[][]>; onShake: () => void }
+type Props = {
+  lines: MutableRefObject<Point[][]>
+  onShake: () => void
+  returning: boolean
+  onLand: () => void
+}
 type Drag = {
   id: number; dx: number; dy: number; moved: boolean
   history: { x: number; y: number; time: number }[]
@@ -49,14 +55,20 @@ function nearest(b: Body, world: World, initial = false) {
   return target
 }
 
-export default function Buddy({ lines, onShake }: Props) {
+export default function Buddy({ lines, onShake, returning, onLand }: Props) {
   const button = useRef<HTMLButtonElement>(null)
+  const trail = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const node = button.current!
     const ctx = node.querySelector('canvas')!.getContext('2d')!
     const bubble = node.querySelector('span')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    if (returning) {
+      bubble.textContent = ''
+      if (reduced.matches || !node.dataset.pose) return onLand()
+      return returnToLaptop(node, ctx, trail.current!, onLand)
+    }
     const b: Body = { x: 0, y: 0, vx: 0, vy: 0, facing: -1, support: null, sliding: false }
     let world = measure()
     let drag: Drag | null = null
@@ -265,13 +277,16 @@ export default function Buddy({ lines, onShake }: Props) {
       cancelAnimationFrame(frame)
       events.abort()
     }
-  }, [lines, onShake])
+  }, [lines, onShake, returning, onLand])
 
   return (
-    <button type="button" className={styles.buddy} ref={button} data-play-control=""
-      aria-label="Mini Hein. Tap to jump, drag to throw, or use the arrow keys.">
-      <canvas width={32} height={34} aria-hidden />
-      <span className={styles.speech} aria-hidden />
-    </button>
+    <>
+      <button type="button" className={styles.buddy} ref={button} data-play-control="" disabled={returning}
+        aria-label="Mini Hein. Tap to jump, drag to throw, or use the arrow keys.">
+        <canvas width={32} height={34} aria-hidden />
+        <span className={styles.speech} aria-hidden />
+      </button>
+      {returning && <canvas ref={trail} className={styles.trail} aria-hidden />}
+    </>
   )
 }

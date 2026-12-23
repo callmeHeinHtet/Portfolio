@@ -139,7 +139,11 @@ button:disabled { cursor: default; }
 .cartridge svg { width: 64px; margin: 0 auto 5px; }
 .cartridge:hover { color: var(--blue); }
 .hero-stage:has(.character:is([data-moved], [data-erased])) .cartridge { display: block; }
-.art { display: block; position: absolute; inset: 0; }
+.art {
+  display: block; position: absolute; inset: 0;
+  --laptop-x: 29%; --laptop-y: 62%;
+}
+.laptop-target { position: absolute; left: var(--laptop-x); top: var(--laptop-y); }
 .art img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pixel-art { display: none; image-rendering: pixelated; }
 .art-note {
@@ -174,9 +178,18 @@ button:disabled { cursor: default; }
   transition: color .2s, transform .2s;
 }
 .socials a:hover { transform: translateY(-3px); }
-.roaming .sketch { display: none; }
+.roaming .sketch { clip-path: circle(0 at var(--laptop-x) var(--laptop-y)); }
 .roaming .pixel-art { display: block; }
 .roaming .spark { transform: none; }
+.character[aria-busy=true] .sketch {
+  z-index: 1;
+  clip-path: circle(calc(var(--merge, 0) * 100%) at var(--laptop-x) var(--laptop-y));
+}
+.character[aria-busy=true] .pixel-art {
+  mask-image: radial-gradient(circle at var(--laptop-x) var(--laptop-y),
+    transparent calc(var(--merge, 0) * 100% - 1px), black calc(var(--merge, 0) * 100%));
+}
+.character[aria-busy=true] .art-note { opacity: 0; }
 @media(max-width: 1180px) {
   .hero-base { padding-bottom: 92px; }
   .local-time { font-size: .84rem; }

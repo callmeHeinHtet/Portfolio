@@ -35,7 +35,7 @@ function Spark({ className }: { className: string }) {
   )
 }
 
-function Character({ pixel, toggle }: { pixel: boolean; toggle: () => void }) {
+function Character({ pixel, returning, toggle }: { pixel: boolean; returning: boolean; toggle: () => void }) {
   return (
     <button type="button" className="character" data-toy="art" onClick={toggle}
       onPointerMove={event => {
@@ -49,12 +49,13 @@ function Character({ pixel, toggle }: { pixel: boolean; toggle: () => void }) {
         event.currentTarget.style.removeProperty('--spark-x')
         event.currentTarget.style.removeProperty('--spark-y')
       }}
-      aria-pressed={pixel} aria-label={pixel ? 'Call mini Hein back' : 'Let mini Hein out'}>
+      aria-pressed={pixel} aria-busy={returning} aria-label={pixel ? 'Call mini Hein back' : 'Let mini Hein out'}>
       <span className="art">
         <Image src="/images/hein-sketch.webp" priority unoptimized width={1254} height={1254}
           className="sketch" alt="Hein in a blue hoodie coding on his laptop" />
         <Image src="/images/hein-pixel.webp" loading="eager" unoptimized width={1254} height={1254}
           className="pixel-art" alt="" />
+        <span className="laptop-target" aria-hidden />
       </span>
       <span className="art-note">
         {pixel ? 'Come back!' : 'Let me out!'}
@@ -84,12 +85,13 @@ function Character({ pixel, toggle }: { pixel: boolean; toggle: () => void }) {
 
 type Props = {
   awake: boolean
+  returning: boolean
   playing: boolean
   play: () => void
   recall: () => void
 }
 
-export default function Hero({ awake, playing, play, recall }: Props) {
+export default function Hero({ awake, returning, playing, play, recall }: Props) {
   return (
     <section id="home" className={awake ? 'hero roaming' : 'hero'} aria-label="Introduction">
       <div className="wrap hero-inner">
@@ -119,7 +121,7 @@ export default function Hero({ awake, playing, play, recall }: Props) {
             </svg>
             Play me!
           </button>
-          <Character pixel={awake} toggle={awake ? recall : play} />
+          <Character pixel={awake} returning={returning} toggle={awake ? recall : play} />
         </div>
         <div className="hero-base">
           <LocalTime />

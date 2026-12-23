@@ -23,6 +23,16 @@
 .buddy[data-pose='held'] { cursor: grabbing; }
 .buddy[data-pose='held'] canvas { transform: rotate(-9deg); }
 .buddy[data-pose='slide'] canvas { transform: rotate(8deg); }
+.buddy:disabled { pointer-events: none; transform-origin: center 42px; }
+.trail {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 .speech {
   position: absolute;
   bottom: 100%;

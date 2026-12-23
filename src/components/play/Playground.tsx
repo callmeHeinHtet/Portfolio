@@ -29,7 +29,10 @@ type Toys = ReturnType<typeof import('./toys').createToys>
 export default function Playground({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('off')
   const [editing, setEditing] = useState(false)
-  const [awake, setAwake] = useState(false)
+  const [buddy, setBuddy] = useState<'home' | 'roaming' | 'returning'>('home')
+  const awake = buddy !== 'home'
+  const returning = buddy === 'returning'
+  const land = useCallback(() => setBuddy('home'), [])
   const [dock, setDock] = useState<'auto' | 'open' | 'hidden'>('auto')
   const [scrolled, setScrolled] = useState(false)
   const collapsed = dock === 'hidden' || (dock === 'auto' && scrolled)
@@ -82,7 +85,7 @@ export default function Playground({ children }: { children: ReactNode }) {
     setMode('off')
     setEditing(false)
     setInkKey(n => n + 1)
-    setAwake(false)
+    setBuddy('home')
     setMessage('')
     setBurst(null)
     window.clearTimeout(messageTimer.current)
@@ -99,16 +102,21 @@ export default function Playground({ children }: { children: ReactNode }) {
 
   function play() {
     setDock('open')
-    setAwake(true)
-    if (awake) window.dispatchEvent(new Event('playground:summon'))
+    setBuddy('roaming')
+    if (buddy === 'roaming') window.dispatchEvent(new Event('playground:summon'))
     hint('Drag me, toss me or draw me a bridge!')
+  }
+
+  function recall() {
+    setMessage('')
+    setBuddy('returning')
   }
 
   function select(next: typeof tools[number]) {
     setDock('open')
     setEditing(true)
     const [key, , , help] = next
-    if (key === 'draw') setAwake(true)
+    if (key === 'draw') setBuddy('roaming')
     setMode(key === mode ? 'off' : key)
     if (key === mode) hint('Tool off. You can scroll freely.')
     else if (key === 'draw' && matchMedia('(pointer: coarse)').matches) hint('Draw a ramp. Tap Draw again to scroll.')
@@ -147,7 +155,7 @@ export default function Playground({ children }: { children: ReactNode }) {
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) return
       if (event.key === 'Escape') {
         restore()
-      } else if (awake && event.code === 'Space' && !(target instanceof Element && target.closest('button,a'))) {
+      } else if (buddy === 'roaming' && event.code === 'Space' && !(target instanceof Element && target.closest('button,a'))) {
         event.preventDefault()
         jump()
       } else if (event.key.length === 1) {
@@ -163,7 +171,7 @@ export default function Playground({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', key)
       window.removeEventListener('playground:arcade', openGame)
     }
-  }, [awake, restore])
+  }, [buddy, restore])
 
   useEffect(() => {
     if (location.hash === '#arcade') setArcade(true)
@@ -174,13 +182,13 @@ export default function Playground({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#projects">Skip to work</a>
       <Navbar play={play} onLogo={tapLogo} />
       <main>
-        <Hero awake={awake} play={play} playing={editing} recall={() => setAwake(false)} />
+        <Hero awake={awake} returning={returning} play={play} playing={editing} recall={recall} />
         {children}
       </main>
       <Contact />
       <InkLayer key={inkKey} active={mode === 'draw'} erasing={mode === 'erase'}
         lines={lines} close={() => setMode('off')} />
-      {awake && <Buddy lines={lines} onShake={shake} />}
+      {awake && <Buddy lines={lines} onShake={shake} returning={returning} onLand={land} />}
 
       <div className={styles.dock} id="play-dock" data-play-control="" data-compact={collapsed}>
         <div role="status" className={styles.hint}>{message}</div>
@@ -191,7 +199,7 @@ export default function Playground({ children }: { children: ReactNode }) {
           </button>
         ) : (
           <div className={styles.tools} data-platform="" role="group" aria-label="Play with the page">
-            <button type="button" className={styles.call} onClick={awake ? jump : play} aria-label="Jump" title={awake ? 'Jump (Space)' : 'Let mini Hein out'}>
+            <button type="button" className={styles.call} onClick={awake ? jump : play} disabled={returning} aria-label="Jump" title={awake ? 'Jump (Space)' : 'Let mini Hein out'}>
               <TbArrowBigUpLines aria-hidden /><span>Jump</span>
             </button>
             {tools.map(tool => {
