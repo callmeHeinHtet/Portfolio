@@ -1,48 +1,116 @@
+'use client'
+
 import Image from 'next/image'
-import { FiArrowUpRight, FiDownload } from 'react-icons/fi'
-import Timeline from './Timeline'
+import { useEffect, useState } from 'react'
+import { FiArrowUpRight, FiDownload, FiPlus } from 'react-icons/fi'
+import type { Project } from '@/data/projects'
+import CaseStudyModal, { ProjectVisual } from './CaseStudyModal'
 import HiddenCat from './play/HiddenCat'
+import Flower from './Flower'
 import styles from './Profile.module.css'
 
-const skills = [
-  ['Frontend', 'React, Next.js, TypeScript, Tailwind CSS, Framer Motion'],
-  ['Backend', 'Node.js, Python, Django, REST APIs, PostgreSQL'],
-  ['Mobile & design', 'Flutter, Dart, Figma, UI design'],
-  ['Tools', 'Git, Docker, Firebase, Vercel, AI integration'],
+const services = [
+  {
+    name: 'Websites & web apps',
+    description: 'I turn Figma designs into responsive websites, booking systems and dashboards with React, Next.js and TypeScript.',
+    project: 'Aung Naing Thu Hotel',
+    drawing: 'M4 7Q15 5 33 6L32 29L4 30Z M4 13L33 12M9 10h.4m4-.3h.4M15 17l-5 4 5 4m7-8 5 4-5 4',
+  },
+  {
+    name: 'Mobile apps',
+    description: 'I build iOS and Android apps with Flutter and keep bookings, orders and account data in sync with Firebase.',
+    project: 'STAY/',
+    drawing: 'M13 3L26 4Q30 4 29 9L26 31Q26 34 22 33L9 32Q6 32 7 27L10 6Q10 3 13 3ZM17 7l5 .4M15 29l4 .3M29 14l4-2M30 18l4 1',
+  },
+  {
+    name: 'Backend & APIs',
+    description: 'I design PostgreSQL databases and build APIs with Node.js and Python. I can connect separate systems so orders and payments stay in sync.',
+    project: 'RestroFlow',
+    drawing: 'M5 9C5 2 31 1 31 9S5 16 5 9ZM5 9v18c0 7 26 8 26 0V9M5 18c0 7 26 7 26 0M10 18v.2m0 8v.2',
+  },
+  {
+    name: 'AI integration',
+    description: 'I build bilingual chatbots and tools that read receipt photos, extract prices and calculate each person’s share.',
+    project: 'RSU Library',
+    drawing: 'M22 7C3 2-3 24 9 27l-1 6 9-5Q32 28 31 17M11 17v1m6-1v1m6-1v1M29 2q-1 6-6 7 5 1 6 6 1-5 6-6-5-1-6-7Z',
+  },
 ]
 
-export default function About() {
+export default function About({ projects }: { projects: Project[] }) {
+  const [active, setActive] = useState<string | null>(null)
+  const [viewing, setViewing] = useState(false)
+  const example = projects.find(project => project.title === active)
+
+  useEffect(() => {
+    function reset() {
+      setViewing(false)
+      setActive(null)
+    }
+    window.addEventListener('playground:reset', reset)
+    return () => window.removeEventListener('playground:reset', reset)
+  }, [])
+
   return (
-    <section id="about" className={`chapter ${styles.about}`}>
-      <div className="wrap">
-        <div className={styles.profile}>
-          <div data-toy="art" data-platform="" className={styles.photo}>
+    <section id="about" className={`chapter ${styles.about}`} aria-labelledby="about-title">
+      <div className={`wrap ${styles.profile}`}>
+        <div className={styles.intro}>
+          <h2 id="about-title" className="section-title" data-toy="title" data-platform="">
+            About <span>me<svg viewBox="0 0 132 92" fill="none" aria-hidden>
+              <path d="M112 12C72-4 3 18 5 56s91 40 116 2C144 23 101 3 61 11" />
+            </svg></span>
+          </h2>
+          <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer in Bangkok. I design, build and deploy web and mobile apps.</p>
+        </div>
+
+        <div className={styles.stack} data-toy="art" data-platform="">
+          <div className={styles.photo}>
             <HiddenCat />
             <Image src="/images/profile.webp" alt="Hein Htet Soe" width={800} height={1071}
-              sizes="(max-width: 760px) 70vw, 400px" />
-            <span>Hein, off screen</span>
+              sizes="(max-width: 760px) 62vw, 385px" />
+            <span className={styles.signature}>Hein Htet Soe</span>
+            <Flower className={styles.sticker} />
+            <svg className={styles.rays} viewBox="0 0 70 74" fill="none" aria-hidden>
+              <path d="M36 62 7 56m39-12L17 18m44 11L57 5" />
+            </svg>
           </div>
-          <div>
-            <h2 className="section-title" data-toy="title" data-platform="">About me</h2>
-            <p className={styles.bio}>I’m Hein Htet Soe, a full-stack developer in Bangkok studying ICT at Rangsit University.</p>
-            <p>I started coding in 2022. These days I work on problems like keeping restaurant orders intact when the Wi-Fi drops, or getting a hotel bill right when the nightly rate changes halfway through a stay.</p>
-            <p>I also build things you can play with. Make a drum loop in <a href="/beat-deck">Beat Deck</a>, or see if you can find the cat hiding on this page.</p>
-            <div className={styles.links}>
-              <a href="/resume.pdf" download>Download résumé <FiDownload /></a>
-              <a href="https://www.testdome.com/certificates/66c7baf2df5441a7b5fddd4e9aa33411" target="_blank" rel="noopener noreferrer">Certificate <FiArrowUpRight /></a>
-            </div>
-          </div>
+          {example && <button key={example.title} className={styles.sample} type="button" data-play-control=""
+            aria-label={`View ${example.title} project`} aria-haspopup="dialog" onClick={() => setViewing(true)}>
+            <span className={styles.preview} style={{ backgroundColor: example.panelBg }}>
+              <ProjectVisual image={example.image} alt="" sizes="260px" />
+            </span>
+            {example.title} <FiArrowUpRight aria-hidden />
+          </button>}
         </div>
-        <div className={styles.more}>
-          <div>
-            <h3 data-toy="title" data-platform="">My toolkit</h3>
-            <dl>{skills.map(([field, tech]) => (
-              <div data-toy="row" key={field}><dt>{field}</dt><dd>{tech}</dd></div>
-            ))}</dl>
+
+        <div className={styles.skills}>
+          {services.map(({ name, description, drawing, project }, i) => {
+            const open = active === project
+            return (
+              <div key={project} className={styles.service} data-toy="row">
+                <h3 data-platform="">
+                  <button type="button" aria-expanded={open} aria-controls={`service-${i}`}
+                    onClick={() => setActive(open ? null : project)}>
+                    <svg viewBox="0 0 37 37" className={styles.sketch} fill="none" aria-hidden><path d={drawing} /></svg>
+                    {name}
+                    <FiPlus aria-hidden />
+                  </button>
+                </h3>
+                <div id={`service-${i}`} hidden={!open} className={styles.details}>
+                  <p>{description}</p>
+                  {open && example && <button type="button" aria-haspopup="dialog" onClick={() => setViewing(true)}>
+                    See {example.title} <FiArrowUpRight aria-hidden />
+                  </button>}
+                </div>
+              </div>
+            )
+          })}
+          <div className={styles.credentials}>
+            <a href="/resume.pdf" download className="pill primary">Download résumé <FiDownload /></a>
+            <a href="https://www.testdome.com/certificates/66c7baf2df5441a7b5fddd4e9aa33411" target="_blank" rel="noopener noreferrer">Certificate <FiArrowUpRight /></a>
           </div>
-          <Timeline />
         </div>
       </div>
+      {viewing && example && <CaseStudyModal project={example} onClose={() => setViewing(false)} />}
     </section>
   )
 }

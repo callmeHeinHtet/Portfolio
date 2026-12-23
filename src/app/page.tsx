@@ -11,7 +11,7 @@ export default function Home() {
           <ProjectShowcase projects={projects} />
         </div>
       </section>
-      <About />
+      <About projects={projects} />
     </Playground>
   )
 }
