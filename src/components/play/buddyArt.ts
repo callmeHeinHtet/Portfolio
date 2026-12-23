@@ -35,7 +35,7 @@ const heart = ['.##.##.', '#pp#pp#', '#pwppp#', '.#ppp#.', '..#p#..', '...#...']
 const z = ['www', '..w', '.w.', 'w..', 'www']
 export type Pose = 'sleep' | 'wave' | 'held' | 'air' | 'walk' | 'idle' | 'slide'
 
-export function drawBuddy(c: CanvasRenderingContext2D, pose: Pose, tick: number, facing: number) {
+export function drawBuddy(c: CanvasRenderingContext2D, pose: Pose, tick: number, facing: number, talking: boolean) {
   const box = (x: number, y: number, w: number, h: number, color = '#') => {
     c.fillStyle = colors[color]
     c.fillRect(x, y, w, h)
@@ -79,8 +79,13 @@ export function drawBuddy(c: CanvasRenderingContext2D, pose: Pose, tick: number,
       box(x, top + 9, 1, 2)
     }
   }
-  box(16, top + 12, flying ? 1 : 3, flying ? 2 : 1)
-  if (pose === 'wave') {
+  if (talking && tick % 3 !== 0) {
+    box(16, top + 11, 3, 2)
+    box(17, top + 12, 1, 1, 'p')
+  } else {
+    box(16, top + 12, flying ? 1 : 3, flying ? 2 : 1)
+  }
+  if (pose === 'wave' && !talking) {
     box(15, top + 11, 1, 1)
     box(19, top + 11, 1, 1)
   }

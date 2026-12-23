@@ -1,10 +1,53 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, leap } from '../src/components/play/buddyMotion.ts'
+import { createSpeech } from '../src/components/play/buddySpeech.ts'
 
 const world = { left: 30, right: 950, top: 90, y: 790, ledges: [] }
 const player = () => ({ x: 200, y: 150, facing: 1, vx: 0, vy: 0, support: null, sliding: false })
 const step = 1 / 150
+
+test('speech stays readable, leaves quiet gaps and skips recent lines', () => {
+  for (const pose of ['idle', 'wave', 'held', 'air', 'slide', 'walk']) {
+    const speak = createSpeech(0)
+    const recent = []
+    assert.equal(speak(999, pose, false, false), '')
+    for (let time = 1600; time < 200000; time += 13200) {
+      const line = speak(time, pose, pose === 'walk', false)
+      assert.ok(line && !recent.includes(line))
+      recent.unshift(line)
+      recent.splice(3)
+      assert.equal(speak(time + 3199, 'idle', false, false), line)
+      assert.equal(speak(time + 3200, pose, false, false), '')
+      assert.equal(speak(time + 8199, pose, false, false), '')
+    }
+  }
+})
+
+test('a nap delays speech and quiet mode interrupts it', () => {
+  const speak = createSpeech(0)
+  assert.equal(speak(2000, 'sleep', false, false), '')
+  assert.ok(speak(4000, 'walk', false, false))
+  assert.equal(speak(4200, 'walk', false, true), '')
+  assert.equal(speak(4500, 'walk', false, false), '')
+  assert.equal(speak(15000, 'walk', false, true), '')
+  assert.ok(speak(16000, 'walk', false, false))
+})
+
+test('a sustained hover still has a random choice after three greetings', t => {
+  let roll = 0
+  t.mock.method(Math, 'random', () => roll)
+  const greetings = [createSpeech(0), createSpeech(0)]
+  for (const speak of greetings) {
+    for (const time of [1600, 14800, 28000]) {
+      speak(time, 'wave', false, false)
+      speak(time + 3200, 'wave', false, false)
+    }
+  }
+  const first = greetings[0](41200, 'wave', false, false)
+  roll = .99
+  assert.notEqual(greetings[1](41200, 'wave', false, false), first)
+})
 
 test('a line supports Hein until it is erased', () => {
   const b = player()

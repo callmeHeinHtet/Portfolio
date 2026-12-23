@@ -23,6 +23,39 @@
 .buddy[data-pose='held'] { cursor: grabbing; }
 .buddy[data-pose='held'] canvas { transform: rotate(-9deg); }
 .buddy[data-pose='slide'] canvas { transform: rotate(8deg); }
+.speech {
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% + var(--shift));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 5px 10px 6px;
+  background: white;
+  color: #161324;
+  box-shadow: -2px 0, 2px 0, 0 -2px, 0 2px, 2px 4px;
+  font: 22px/1 'Jersey 10', monospace;
+  pointer-events: none;
+}
+.speech:empty { display: none; }
+.speech::before, .speech::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--shift) - 8px);
+  top: 100%;
+  width: 16px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 0,100% 33%,81% 33%,81% 66%,62% 66%,62% 100%,38% 100%,38% 66%,19% 66%,19% 33%,0 33%);
+}
+.speech::after {
+  left: calc(50% - var(--shift) - 6px);
+  width: 12px;
+  height: 9px;
+  background: white;
+}
+.speech[data-below] { bottom: auto; top: calc(100% + 12px); }
+.speech[data-below]::before, .speech[data-below]::after { top: auto; bottom: 100%; transform: rotate(180deg); }
 .buddy:is([data-pose='idle'], [data-pose='wave'], [data-pose='walk'], [data-pose='sleep'])::before {
   content: '';
   position: absolute;

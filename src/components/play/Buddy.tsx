@@ -3,6 +3,7 @@
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { drawBuddy, type Pose } from './buddyArt'
 import { advance, clamp, leap, type Body, type Point, type World } from './buddyMotion'
+import { createSpeech } from './buddySpeech'
 import styles from './Buddy.module.css'
 
 type Props = { lines: MutableRefObject<Point[][]>; onShake: () => void }
@@ -54,6 +55,7 @@ export default function Buddy({ lines, onShake }: Props) {
   useEffect(() => {
     const node = button.current!
     const ctx = node.querySelector('canvas')!.getContext('2d')!
+    const bubble = node.querySelector('span')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const b: Body = { x: 0, y: 0, vx: 0, vy: 0, facing: -1, support: null, sliding: false }
     let world = measure()
@@ -61,6 +63,8 @@ export default function Buddy({ lines, onShake }: Props) {
     let steer = 0, frame = 0, last = performance.now(), measured = last
     let resting = last, nextLeap = last, scrollEnd = 0
     let hover = false, lastPose = '', lastTick = -1
+    const speech = createSpeech(last)
+    let quiet = false, ceiling = 0, floor = 0, width = 0, height = 0
 
     function wake() {
       resting = performance.now() + 9000
@@ -95,10 +99,41 @@ export default function Buddy({ lines, onShake }: Props) {
       b.support = null
     }
 
+    function showSpeech(time: number, pose: Pose, measuring: boolean) {
+      if (measuring) {
+        quiet = document.hidden || time < scrollEnd || !!document.querySelector('dialog[open]') ||
+          !!document.activeElement?.matches('input, textarea, select, [contenteditable]')
+      }
+      const words = speech(time, pose, b.support === 'ink', quiet)
+      const changed = bubble.textContent !== words
+      if (changed) bubble.textContent = words
+      if (!words) return false
+      if (changed || measuring) {
+        width = bubble.offsetWidth
+        height = bubble.offsetHeight
+        const palette = document.querySelector('[aria-label="Drawing tools"]')
+        const hint = document.querySelector('#play-dock [role="status"]:not(:empty)')
+        ceiling = palette?.getBoundingClientRect().bottom ?? world.top - scrollY - 52
+        floor = hint?.getBoundingClientRect().top ?? (world.dock ?? world).y - scrollY
+      }
+      // Shift the balloon at screen edges but keep its tail pointing at Hein.
+      const inset = width / 2 + 12
+      const shift = Math.round(clamp(b.x, world.left - 30 + inset, world.right + 30 - inset) - b.x)
+      const feet = b.y - scrollY
+      const below = feet - 68 - height < ceiling + 8
+      const top = below ? feet + 12 : feet - 68 - height
+      const fits = top >= ceiling + 8 && top + height <= floor - 8
+      bubble.style.visibility = fits ? 'visible' : 'hidden'
+      bubble.style.setProperty('--shift', shift + 'px')
+      bubble.toggleAttribute('data-below', below)
+      return fits
+    }
+
     function step(time: number) {
       const elapsed = Math.min((time - last) / 1000, .055)
       last = time
-      if (time - measured > 120 || time < scrollEnd) {
+      const measuring = time - measured > 120 || time < scrollEnd
+      if (measuring) {
         world = measure()
         measured = time
       }
@@ -119,13 +154,16 @@ export default function Buddy({ lines, onShake }: Props) {
         const n = Math.ceil(elapsed * 144)
         for (let i = 0; i < n; i++) advance(b, world, lines.current, walk, elapsed / n)
       }
-      const pose: Pose = drag ? 'held' : !b.support ? 'air' : b.sliding ? 'slide' :
-        hover ? 'wave' : sleep ? 'sleep' : Math.abs(b.vx) > 4 ? 'walk' : 'idle'
+      let pose: Pose = drag ? 'held' : !b.support ? 'air' : b.sliding ? 'slide' :
+        hover ? 'wave' : sleep && !reduced.matches ? 'sleep' : Math.abs(b.vx) > 4 ? 'walk' : 'idle'
+      const talking = showSpeech(time, pose, measuring)
+      if (talking && pose === 'sleep') pose = 'idle'
       const tick = reduced.matches ? 1 : Math.floor(time / 105)
-      if (lastTick !== tick || lastPose !== pose + b.facing) {
-        drawBuddy(ctx, pose, tick, b.facing)
+      const expression = pose + b.facing + talking
+      if (lastTick !== tick || lastPose !== expression) {
+        drawBuddy(ctx, pose, tick, b.facing, talking)
         lastTick = tick
-        lastPose = pose + b.facing
+        lastPose = expression
         node.dataset.pose = pose
       }
       node.style.transform = `translate3d(${Math.round(b.x - scrollX)}px,${Math.round(b.y - scrollY)}px,0)`
@@ -233,6 +271,7 @@ export default function Buddy({ lines, onShake }: Props) {
     <button type="button" className={styles.buddy} ref={button} data-play-control=""
       aria-label="Mini Hein. Tap to jump, drag to throw, or use the arrow keys.">
       <canvas width={32} height={34} aria-hidden />
+      <span className={styles.speech} aria-hidden />
     </button>
   )
 }
