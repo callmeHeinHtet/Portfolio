@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { FiArrowUpRight, FiGithub, FiX } from 'react-icons/fi'
 import BeatDeckCover from '@/app/beat-deck/Cover'
-import PixelPressCover from '@/app/pixel-press/Cover'
 import RestroFlowCover from '@/app/restroflow/Cover'
 import { Image } from '@/components/Image'
 import type { Project } from '@/data/projects'
@@ -17,7 +16,6 @@ interface Props {
 
 const covers = {
   'beat-deck': BeatDeckCover,
-  'pixel-press': PixelPressCover,
   restroflow: RestroFlowCover,
 }
 

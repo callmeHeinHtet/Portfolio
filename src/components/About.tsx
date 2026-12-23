@@ -24,7 +24,7 @@ export default function About() {
             <h2 className="section-title">About me</h2>
             <p className={styles.bio}>I’m Hein Htet Soe, a full-stack developer in Bangkok studying ICT at Rangsit University.</p>
             <p>I started coding in 2022. These days I work on problems like keeping restaurant orders intact when the Wi-Fi drops, or getting a hotel bill right when the nightly rate changes halfway through a stay.</p>
-            <p>I like seeing what a browser can do with sound and graphics. Try making a loop in <a href="/beat-deck">Beat Deck</a> or turning your photo into pixel art in <a href="/pixel-press">Pixel Press</a>.</p>
+            <p>I also like building things you can play with. Try making a drum loop in <a href="/beat-deck">Beat Deck</a> or chasing stars in <a href="#arcade">Rooftop Rush</a>.</p>
             <div className={styles.links}>
               <a href="/resume.pdf" download>Download résumé <FiDownload /></a>
               <a href="https://www.testdome.com/certificates/66c7baf2df5441a7b5fddd4e9aa33411" target="_blank" rel="noopener noreferrer">Certificate <FiArrowUpRight /></a>

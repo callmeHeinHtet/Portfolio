@@ -19,7 +19,6 @@ The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMA
 
 - **Rooftop Rush** runs in the homepage arcade. Tap or press Space to jump, jump again in midair and press Escape to pause. Hitboxes displays the same bounds as the collision checks. Only the high score is saved in local storage.
 - **Beat Deck** at `/beat-deck` schedules six synthesized instruments on the Web Audio clock and renders a single loop to a WAV file.
-- **Pixel Press** at `/pixel-press` maps a local photo or a built-in scene to a limited palette with optional Floyd–Steinberg dithering. The browser handles image processing and PNG export.
 - **RestroFlow** at `/restroflow` shares its landing page layout with the gallery cover. The room photo comes from the Aung Naing Thu hotel project. The sample ticket is local to the page. Only the staff sign-in link leads to the separate restaurant system.
 
 ## Previous demos

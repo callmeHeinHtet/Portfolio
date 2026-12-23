@@ -4,7 +4,7 @@ export interface ProjectMetric {
   value: string;
 }
 
-type ProjectImage = string | { cover: 'beat-deck' | 'pixel-press' | 'restroflow' }
+type ProjectImage = string | { cover: 'beat-deck' | 'restroflow' }
 
 /** A screenshot from inside the app, for the case-study modal. */
 export interface ProjectShot {
@@ -200,32 +200,6 @@ export const projects: Project[] = [
       { label: 'STEPS', value: '16' },
       { label: 'TEMPO', value: '60–190 BPM' },
       { label: 'EXPORT', value: '16-bit WAV' },
-    ],
-  },
-  {
-    title: 'Pixel Press',
-    description:
-      'Turn a photo into pixel art with six color palettes and adjustable dithering.',
-    longDescription:
-      'I built a small image editor to explore how a handful of colors can suggest a whole landscape. Try the sunset scene or drop in a photo. You can change the resolution, compare palettes and save a crisp PNG without uploading your image.',
-    image: { cover: 'pixel-press' },
-    tags: ['Pixel art', 'Image processing', 'PNG export'],
-    technologies: ['TypeScript', 'React', 'Canvas API', 'File API'],
-    features: [
-      'The editor scales the image to a small grid, preserving its proportions. Each pixel takes the closest palette color, with extra weight given to differences in green.',
-      'Optional Floyd–Steinberg dithering spreads the color error across neighboring pixels to suggest intermediate shades.',
-      'The preview and download use the same canvas. Integer scaling with smoothing disabled keeps each pixel square in the exported PNG.',
-    ],
-    link: '/pixel-press',
-    action: 'Open the editor',
-    category: 'frontend',
-    status: 'completed',
-    aspect: 'artwork',
-    metrics: [
-      { label: 'PALETTES', value: '6' },
-      { label: 'RESOLUTION', value: '32–256 px' },
-      { label: 'SCALE', value: '1×–12×' },
-      { label: 'EXPORT', value: 'PNG' },
     ],
   },
   {
