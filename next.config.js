@@ -4,6 +4,10 @@
 // server-side via Gmail SMTP). Dropped `output: 'export'` + basePath/assetPrefix: the
 // site is served from the domain root, and /api/* needs a Node runtime that a static
 // export cannot provide.
-const nextConfig = {}
+const nextConfig = {
+  async redirects() {
+    return [{ source: '/index.html', destination: '/', permanent: true }]
+  },
+}
 
 module.exports = nextConfig

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { FiArrowDown, FiGithub, FiGlobe, FiLinkedin, FiMail } from 'react-icons/fi'
 import { TbDeviceGamepad2 } from 'react-icons/tb'
-import { gmailComposeUrl } from '@/data/contact'
+import { githubUrl, gmailComposeUrl, linkedinUrl } from '@/data/contact'
 import KineticTitle from './KineticTitle'
 
 const formatTime = new Intl.DateTimeFormat('en-GB', {
@@ -97,13 +97,15 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
       <div className="wrap hero-inner">
         <div className="hero-stage">
           <div className="hero-copy">
-            <p className="hello" data-toy="label">
-              <svg aria-hidden="true" viewBox="0 0 40 46" fill="none">
-                <path d="M29 39 6 34M32 30 8 14M38 22 28 3" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round"/>
-              </svg>
-              Hey, I’m Hein Htet Soe!
-            </p>
-            <KineticTitle playing={playing} />
+            <h1 aria-label="Hey, I’m Hein Htet Soe! Full-stack Developer.">
+              <span className="hello" data-toy="label">
+                <svg aria-hidden="true" viewBox="0 0 40 46" fill="none">
+                  <path d="M29 39 6 34M32 30 8 14M38 22 28 3" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round"/>
+                </svg>
+                Hey, I’m Hein Htet Soe!
+              </span>{' '}
+              <KineticTitle playing={playing} />
+            </h1>
             <p className="intro">I build web and mobile apps, from hotel booking systems to AI tools that split the dinner bill.</p>
             <div className="hero-actions">
               <button type="button" className="pill primary" onClick={play}>
@@ -126,8 +128,8 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
         <div className="hero-base">
           <LocalTime />
           <div className="socials">
-            <a href="https://github.com/callmeHeinHtet" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FiGithub /></a>
-            <a href="https://www.linkedin.com/in/hein-htet-soe-2015b334b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
+            <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FiGithub /></a>
+            <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
             <a href={gmailComposeUrl} target="_blank" rel="noopener noreferrer"
               aria-label="Email Hein in Gmail (opens in a new tab)" title="Write to Hein in Gmail"><FiMail /></a>
           </div>

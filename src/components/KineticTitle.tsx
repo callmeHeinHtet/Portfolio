@@ -44,17 +44,15 @@ export default function KineticTitle({ playing }: { playing: boolean }) {
   }
 
   return (
-    <div className="type-stage">
-      <h1 aria-label="Full-stack Developer." onPointerDown={grab} onPointerMove={move}
-        onLostPointerCapture={release}>
-        <span aria-hidden className="title-line">{word('Full-stack')}</span>
-        <span aria-hidden className="title-line">{word('Developer.')}
-          <svg className="swash" viewBox="0 0 476 34" preserveAspectRatio="none">
-            <path d="M4 25Q236 -9 469 10C485 12 470 15 449 15Q234 7 37 30Q-11 36 4 25Z" />
-            <path d="M93 31Q212 12 395 18L345 20Q191 22 108 33Z"/>
-          </svg>
-        </span>
-      </h1>
-    </div>
+    <span className="type-stage" onPointerDown={grab} onPointerMove={move}
+      onLostPointerCapture={release}>
+      <span className="title-line">{word('Full-stack')}</span>{' '}
+      <span className="title-line">{word('Developer.')}
+        <svg aria-hidden="true" className="swash" viewBox="0 0 476 34" preserveAspectRatio="none">
+          <path d="M4 25Q236 -9 469 10C485 12 470 15 449 15Q234 7 37 30Q-11 36 4 25Z" />
+          <path d="M93 31Q212 12 395 18L345 20Q191 22 108 33Z"/>
+        </svg>
+      </span>
+    </span>
   )
 }

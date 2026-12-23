@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy, FiSend } from 'react-icons/fi'
-import { contactEmail, gmailComposeUrl } from '@/data/contact'
+import { contactEmail, githubUrl, gmailComposeUrl, linkedinUrl } from '@/data/contact'
 import { drawBuddy } from './play/buddyArt'
 import { drawCat } from './rooftops/art'
 import styles from './Contact.module.css'
 
 const social = [
-  ['GitHub', 'https://github.com/callmeHeinHtet'],
-  ['LinkedIn', 'https://www.linkedin.com/in/hein-htet-soe-2015b334b/'],
+  ['GitHub', githubUrl],
+  ['LinkedIn', linkedinUrl],
   ['LINE', 'https://line.me/ti/p/~callmeero81'],
 ]
 
