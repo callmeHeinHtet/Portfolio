@@ -54,7 +54,7 @@ export const projects: Project[] = [
   {
     title: 'Aung Naing Thu Hotel',
     description:
-      'I built the booking site and staff dashboard for a 47-room hotel in Pyapon, Myanmar.',
+      'I built a Next.js and PostgreSQL booking system for a 47-room hotel in Pyapon, Myanmar. The multi-room upgrade preserved all 3,870 booking records.',
     featured: {
       theme: 'hotel',
       label: 'Hotel management',
@@ -86,6 +86,10 @@ export const projects: Project[] = [
         detail: 'I stored the date each rate takes effect. The billing system looks up the rate for each night, even when a guest moves rooms. It groups consecutive nights at the same price on the receipt and keeps the extra bed price agreed at booking.',
       },
       {
+        title: 'Six rooms, one reservation',
+        detail: 'Guests can book up to six rooms together. Staff can check rooms in or out separately. During the upgrade, I compared all 18,775 existing records before and after the migration. Every field matched.',
+      },
+      {
         title: 'A lighter staff dashboard',
         detail: 'Each open dashboard used to download up to 500 bookings every minute. I replaced that download with a check of the latest update time and row count. Only a change triggers a full refresh.',
       },
@@ -107,7 +111,7 @@ export const projects: Project[] = [
     aspect: 'desktop',
     metrics: [
       { label: 'hotel rooms', value: '47' },
-      { label: 'site languages', value: '2' },
+      { label: 'booking records preserved', value: '3,870' },
       { label: 'per update check', value: '≈30 B' },
     ],
     // Captured on the local guest site with sample availability and no guest records.
@@ -137,7 +141,7 @@ export const projects: Project[] = [
   {
     title: 'RestroFlow',
     description:
-      'I built a point-of-sale system for the restaurant next door so guests can pay for meals at hotel checkout.',
+      'I built a point-of-sale system in React and TypeScript for the restaurant next door. Staff can charge meals to a room and retry after a Wi-Fi drop without billing guests twice.',
     featured: {
       theme: 'restaurant',
       label: 'Restaurant POS',
@@ -165,8 +169,8 @@ export const projects: Project[] = [
     ],
     features: [
       {
-        title: 'Two requests, one charge',
-        detail: 'I gave each order a stable reference that the hotel checks before adding a charge. In an integration test, I sent the same reference twice and verified that the bill contained a single entry.',
+        title: 'Three requests, one charge',
+        detail: 'Each order has a reference that the hotel checks before adding it to a bill. In an integration test, two copies of a lunch order arrived together and a third arrived after checkout. Only one charge appeared on the bill.',
       },
       {
         title: 'Orders that survive a dropped connection',

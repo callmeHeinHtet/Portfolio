@@ -1,6 +1,7 @@
 import Playground from '@/components/play/Playground'
 import ProjectShowcase from '@/components/ProjectShowcase'
 import { SampleStay } from '@/components/Room204'
+import Experience from '@/components/Experience'
 import About from '@/components/About'
 import { projects } from '@/data/projects'
 import { githubUrl, linkedinUrl } from '@/data/contact'
@@ -43,6 +44,7 @@ export default function Home() {
             <ProjectShowcase projects={projects} />
           </div>
         </section>
+        <Experience projects={projects} />
         <About projects={projects} />
       </SampleStay>
     </Playground>

@@ -28,16 +28,27 @@
   position: absolute; width: 104%; height: .6em; left: -2%; top: 93%;
   fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
 }
-.skills { grid-area: skills; }
+.skills { grid-area: skills; scroll-margin-top: 1rem; }
+.skills h3 {
+  width: fit-content; margin: .2em 0 .5em;
+  font: 780 clamp(1.75rem, 2.55vw, 2.5rem)/1.1 var(--display); letter-spacing: -.035em;
+  background: linear-gradient(-2deg, transparent 12%, var(--yellow) 13% 35%, transparent 36%);
+}
 .service { border-top: 1px solid #1516114d; }
 .service:nth-last-child(2) { border-bottom: 1px solid #1516114d; }
-.service h3 button {
-  width: 100%; min-height: 56px; padding: .65em .05em; display: flex; align-items: center; gap: .8em;
-  text-align: left; font: 720 clamp(1.25rem, 1.82vw, 1.8rem)/1.16 var(--display); letter-spacing: -.025em;
+.service h4 button {
+  width: 100%; padding: .75em .05em; display: flex; align-items: center; gap: .8em;
+  text-align: left; font: 720 clamp(1.2rem, 1.6vw, 1.55rem)/1.16 var(--display); letter-spacing: -.025em;
 }
-.service h3 button > svg:last-child { margin-left: auto; transition: transform .2s; }
-.service h3 button[aria-expanded=true] > svg:last-child { transform: rotate(45deg); }
-.service h3 button:is(:hover, [aria-expanded=true]), .credentials a:last-child:hover { color: var(--blue); }
+:global(.pixel-mode) .service h4 button { font-size: 1.45rem; font-weight: 400; letter-spacing: 0; }
+.service h4 svg { flex: none; }
+.service h4 button > svg:last-child { margin-left: auto; transition: transform .2s; }
+.service h4 button[aria-expanded=true] > svg:last-child { transform: rotate(45deg); }
+.service h4 button:is(:hover, [aria-expanded=true]), .credentials a:last-child:hover { color: var(--blue); }
+.tools {
+  display: block; margin-top: .3rem; color: var(--muted); text-wrap: balance;
+  font: 500 clamp(.9375rem, 1.15vw, 1.08rem)/1.5 var(--sans); letter-spacing: -.01em;
+}
 .sketch { width: 1.42em; stroke-width: 2.5; transition: transform .22s; }
 .service button:hover .sketch { transform: rotate(-10deg) scale(1.12); }
 .fold {

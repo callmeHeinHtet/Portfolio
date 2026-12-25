@@ -7,7 +7,7 @@ import RestroFlowCover from '@/app/restroflow/Cover'
 import { Image } from '@/components/Image'
 import type { Project } from '@/data/projects'
 import PhonePreview from './PhonePreviewModal'
-import Room204 from './Room204'
+import Room204, { Room204Code } from './Room204'
 import work from './Work.module.css'
 import styles from './CaseStudyModal.module.css'
 
@@ -88,6 +88,7 @@ export default function CaseStudyModal({ project, initialIndex = 0, onClose }: P
                 <a href={url} className="pill primary" target={project.action ? undefined : '_blank'} rel="noopener noreferrer">
                   {project.action ?? (phone ? 'Open in new tab' : 'Visit site')} <FiArrowUpRight aria-hidden />
                 </a>
+                {project.featured && <Room204Code />}
                 {project.github && (
                   <a href={project.github} target="_blank" rel="noopener noreferrer">
                     <FiGithub aria-hidden /> GitHub

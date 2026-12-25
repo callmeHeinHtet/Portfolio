@@ -5,6 +5,7 @@ import { FiArrowUpRight, FiMail, FiMenu, FiX } from 'react-icons/fi'
 
 const links = [
   ['Work', '#projects'],
+  ['Experience', '#experience'],
   ['About', '#about'],
   ['Résumé', '/resume.pdf'],
 ]

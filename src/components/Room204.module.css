@@ -1,4 +1,16 @@
 /* Keep the two sample receipts in the column beside the project artwork. */
+.source {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .42em;
+  min-height: 42px;
+  font: 650 clamp(.875rem, 1.1vw, 1.025rem)/1.2 var(--sans);
+  color: var(--blue);
+}
+.source:hover { text-decoration: underline; text-underline-offset: .2em; }
+.source svg { font-size: 1.1em; stroke-width: 2.2; }
 .slip {
   position: relative;
   z-index: 1;

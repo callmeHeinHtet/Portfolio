@@ -149,7 +149,7 @@
   font-weight: 700;
   line-height: 1.2;
 }
-.features .actions { margin-top: clamp(20px, 2.2vw, 36px); }
+.features .actions { margin-top: clamp(8px, 1vw, 16px); }
 .open, .launch, .github {
   display: inline-flex;
   align-items: center;

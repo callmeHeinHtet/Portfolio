@@ -11,26 +11,30 @@ import styles from './Profile.module.css'
 
 const services = [
   {
-    name: 'Websites & web apps',
-    description: 'I turn Figma designs into responsive websites, booking systems and dashboards with React, Next.js and TypeScript.',
+    name: 'Frontend',
+    tools: 'TypeScript, React, Next.js, Tailwind CSS',
+    description: 'I built a booking flow where guests can compare rooms and reserve up to six in one go.',
     project: 'Aung Naing Thu Hotel',
     drawing: 'M4 7Q15 5 33 6L32 29L4 30Z M4 13L33 12M9 10h.4m4-.3h.4M15 17l-5 4 5 4m7-8 5 4-5 4',
   },
   {
-    name: 'Mobile apps',
-    description: 'I build iOS and Android apps with Flutter and keep bookings, orders and account data in sync with Firebase.',
-    project: 'STAY/',
-    drawing: 'M13 3L26 4Q30 4 29 9L26 31Q26 34 22 33L9 32Q6 32 7 27L10 6Q10 3 13 3ZM17 7l5 .4M15 29l4 .3M29 14l4-2M30 18l4 1',
-  },
-  {
-    name: 'Backend & APIs',
-    description: 'I design PostgreSQL databases and build APIs with Node.js and Python. I can connect separate systems so orders and payments stay in sync.',
+    name: 'Backend & databases',
+    tools: 'Node.js, Python, Django, Prisma, PostgreSQL',
+    description: 'I connected the restaurant to the hotel’s billing system so retrying an order can’t charge a guest twice.',
     project: 'RestroFlow',
     drawing: 'M5 9C5 2 31 1 31 9S5 16 5 9ZM5 9v18c0 7 26 8 26 0V9M5 18c0 7 26 7 26 0M10 18v.2m0 8v.2',
   },
   {
+    name: 'Mobile apps',
+    tools: 'Flutter, Dart, Firebase Auth, Firestore',
+    description: 'I built a hotel app demo where you can book a room, try a digital key and track room service charges.',
+    project: 'STAY/',
+    drawing: 'M13 3L26 4Q30 4 29 9L26 31Q26 34 22 33L9 32Q6 32 7 27L10 6Q10 3 13 3ZM17 7l5 .4M15 29l4 .3M29 14l4-2M30 18l4 1',
+  },
+  {
     name: 'AI integration',
-    description: 'I build bilingual chatbots and tools that read receipt photos, extract prices and calculate each person’s share.',
+    tools: 'Gemini API, Gemini Vision, Qwen',
+    description: 'I built a library chatbot that answers follow-up questions in Thai and English, and a bill splitter that reads prices from receipt photos.',
     project: 'RSU Library',
     drawing: 'M22 7C3 2-3 24 9 27l-1 6 9-5Q32 28 31 17M11 17v1m6-1v1m6-1v1M29 2q-1 6-6 7 5 1 6 6 1-5 6-6-5-1-6-7Z',
   },
@@ -85,19 +89,20 @@ export default function About({ projects }: { projects: Project[] }) {
           </button>}
         </div>
 
-        <div className={styles.skills}>
-          {services.map(({ name, description, drawing, project }, i) => {
+        <section id="tech-stack" className={styles.skills} aria-labelledby="tech-stack-title">
+          <h3 id="tech-stack-title">My tech stack</h3>
+          {services.map(({ name, tools, description, drawing, project }, i) => {
             const open = active === project
             return (
               <div key={project} className={styles.service} data-toy="row">
-                <h3 data-platform="">
+                <h4 data-platform="">
                   <button type="button" aria-expanded={open} aria-controls={`service-${i}`}
                     onClick={() => setActive(open ? null : project)}>
                     <svg viewBox="0 0 37 37" className={styles.sketch} fill="none" aria-hidden><path d={drawing} /></svg>
-                    {name}
+                    <span>{name}<span className={styles.tools}>{tools}</span></span>
                     <FiPlus aria-hidden />
                   </button>
-                </h3>
+                </h4>
                 <div id={`service-${i}`} aria-hidden={!open} className={styles.fold}>
                   <div className={styles.details}>
                     <p>{description}</p>
@@ -113,7 +118,7 @@ export default function About({ projects }: { projects: Project[] }) {
             <a href="/resume.pdf" download className="pill primary">Download résumé <FiDownload /></a>
             <a href="https://www.testdome.com/certificates/66c7baf2df5441a7b5fddd4e9aa33411" target="_blank" rel="noopener noreferrer">Certificate <FiArrowUpRight /></a>
           </div>
-        </div>
+        </section>
       </div>
       {viewing && example && <CaseStudyModal project={example} onClose={() => setViewing(false)} />}
     </section>

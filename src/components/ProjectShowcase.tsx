@@ -8,7 +8,7 @@ import { githubUrl } from '@/data/contact'
 import CaseStudyModal, { projectScreens, ProjectVisual } from './CaseStudyModal'
 import ProjectArtwork from './ProjectArtwork'
 import ProjectToy from './ProjectToy'
-import Room204 from './Room204'
+import Room204, { Room204Code } from './Room204'
 import styles from './Work.module.css'
 
 const categories = {
@@ -105,7 +105,12 @@ function ProjectCard({ project, position, list, select }: {
         )}
         <h3 className={styles.title}>{compact ? open : project.title}</h3>
         <p className={styles.description}>{project.description}</p>
-        {featured && !list && <Room204 start={featured.theme} inline />}
+        {featured && !list && (
+          <>
+            <Room204 start={featured.theme} inline />
+            <Room204Code />
+          </>
+        )}
         {featured && list && (
           <p className={styles.highlight}>
             <svg viewBox="0 0 27 24" fill="none" aria-hidden className="ink-trace">
@@ -123,6 +128,7 @@ function ProjectCard({ project, position, list, select }: {
               <FiArrowUpRight aria-hidden />
             </a>
           )}
+          {featured && list && <Room204Code />}
         </div>}
       </div>
       {list && <span className={styles.category}>{categories[project.category]}</span>}

@@ -1,8 +1,9 @@
 'use client'
 
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { FiArrowRight, FiCheck, FiMinus, FiPlus, FiRefreshCw, FiRotateCcw, FiWifi, FiWifiOff } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiCheck, FiGithub, FiMinus, FiPlus, FiRefreshCw, FiRotateCcw, FiWifi, FiWifiOff } from 'react-icons/fi'
 import { menu } from '@/app/restroflow/Cover'
+import { githubUrl } from '@/data/contact'
 import type { Project } from '@/data/projects'
 import s from './Room204.module.css'
 
@@ -16,6 +17,14 @@ const price = (amount: number) => format.format(amount) + ' Ks'
 const initial: Bill = { sunday: 60_000, attempts: 0, charges: {} }
 
 const Stay = createContext<{ bill: Bill; update: (next: Bill) => void } | null>(null)
+
+export function Room204Code() {
+  return (
+    <a className={s.source} href={`${githubUrl}/room-204`} target="_blank" rel="noopener noreferrer" data-play-control="">
+      <FiGithub aria-hidden /> Room 204 code &amp; 7 tests <FiArrowUpRight aria-hidden />
+    </a>
+  )
+}
 
 // The two case studies share one bill for the lifetime of this page.
 export function SampleStay({ children }: { children: ReactNode }) {
