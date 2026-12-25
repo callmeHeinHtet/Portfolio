@@ -4,7 +4,8 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { FiArrowUpRight, FiDownload, FiPlus } from 'react-icons/fi'
 import type { Project } from '@/data/projects'
-import CaseStudyModal, { ProjectVisual } from './CaseStudyModal'
+import { ProjectVisual } from './CaseStudyModal'
+import { StudyLink } from './CaseStudies'
 import HiddenCat from './play/HiddenCat'
 import Flower from './Flower'
 import styles from './Profile.module.css'
@@ -42,12 +43,10 @@ const services = [
 
 export default function About({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<string | null>(null)
-  const [viewing, setViewing] = useState(false)
   const example = projects.find(project => project.title === active)
 
   useEffect(() => {
     function reset() {
-      setViewing(false)
       setActive(null)
     }
     window.addEventListener('playground:reset', reset)
@@ -80,13 +79,13 @@ export default function About({ projects }: { projects: Project[] }) {
               <path d="M36 62 7 56m39-12L17 18m44 11L57 5" />
             </svg>
           </div>
-          {example && <button key={example.title} className={styles.sample} type="button" data-play-control=""
-            aria-label={`View ${example.title} project`} aria-haspopup="dialog" onClick={() => setViewing(true)}>
+          {example && <StudyLink key={example.slug} slug={example.slug} className={styles.sample} data-play-control=""
+            aria-label={`View ${example.title} project`}>
             <span className={styles.preview} style={{ backgroundColor: example.panelBg }}>
               <ProjectVisual image={example.image} alt="" sizes="260px" />
             </span>
             {example.title} <FiArrowUpRight aria-hidden />
-          </button>}
+          </StudyLink>}
         </div>
 
         <section id="tech-stack" className={styles.skills} aria-labelledby="tech-stack-title">
@@ -106,9 +105,9 @@ export default function About({ projects }: { projects: Project[] }) {
                 <div id={`service-${i}`} aria-hidden={!open} className={styles.fold}>
                   <div className={styles.details}>
                     <p>{description}</p>
-                    <button type="button" disabled={!open} aria-haspopup="dialog" onClick={() => setViewing(true)}>
+                    {open && example && <StudyLink slug={example.slug}>
                       See {project} <FiArrowUpRight aria-hidden />
-                    </button>
+                    </StudyLink>}
                   </div>
                 </div>
               </div>
@@ -120,7 +119,6 @@ export default function About({ projects }: { projects: Project[] }) {
           </div>
         </section>
       </div>
-      {viewing && example && <CaseStudyModal project={example} onClose={() => setViewing(false)} />}
     </section>
   )
 }

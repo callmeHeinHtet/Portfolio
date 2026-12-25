@@ -3,8 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { FiArrowUpRight, FiEdit3, FiImage, FiLayers, FiMinus, FiPlus, FiZap } from 'react-icons/fi'
-import type { Project } from '@/data/projects'
-import CaseStudyModal from './CaseStudyModal'
+import { StudyLink } from './CaseStudies'
 import styles from './Experience.module.css'
 
 const internshipProjects = [
@@ -30,15 +29,12 @@ const internshipProjects = [
   },
 ]
 
-export default function Experience({ projects }: { projects: Project[] }) {
-  const [viewing, setViewing] = useState('')
+export default function Experience() {
   const [active, setActive] = useState('')
   const [flipped, setFlipped] = useState(false)
-  const selected = projects.find(project => project.title === viewing)
 
   useEffect(() => {
     function reset() {
-      setViewing('')
       setActive('')
       setFlipped(false)
     }
@@ -59,12 +55,12 @@ export default function Experience({ projects }: { projects: Project[] }) {
           <p className={styles.company}>Aung Naing Thu Hotel <span>1 year</span></p>
           <p className={styles.intro}>I built the booking system for this <strong>47-room hotel</strong> and RestroFlow for the restaurant next door. Waiters can add a meal directly to a guest’s hotel bill.</p>
           <div className={styles.studies} role="group" aria-label="Freelance case studies">
-            <button type="button" aria-haspopup="dialog" aria-label="Hotel system case study for Aung Naing Thu Hotel" onClick={() => setViewing('Aung Naing Thu Hotel')}>
+            <StudyLink slug="aung-naing-thu-hotel" aria-label="Hotel system case study for Aung Naing Thu Hotel">
               Hotel system <FiArrowUpRight aria-hidden />
-            </button>
-            <button type="button" aria-haspopup="dialog" aria-label="RestroFlow POS case study" onClick={() => setViewing('RestroFlow')}>
+            </StudyLink>
+            <StudyLink slug="restroflow" aria-label="RestroFlow POS case study">
               RestroFlow POS <FiArrowUpRight aria-hidden />
-            </button>
+            </StudyLink>
           </div>
 
           <h3>Software Engineering Intern</h3>
@@ -115,7 +111,6 @@ export default function Experience({ projects }: { projects: Project[] }) {
           </span>
         </button>
       </div>
-      {selected && <CaseStudyModal project={selected} onClose={() => setViewing('')} />}
     </section>
   )
 }

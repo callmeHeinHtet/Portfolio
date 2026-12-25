@@ -149,7 +149,7 @@
   font-weight: 700;
   line-height: 1.2;
 }
-.features .actions { margin-top: clamp(8px, 1vw, 16px); }
+.features .actions { margin-top: clamp(20px, 1.8vw, 28px); }
 .open, .launch, .github {
   display: inline-flex;
   align-items: center;
@@ -273,8 +273,7 @@
   z-index: 1;
   margin: 0 clamp(10px, 1.6vw, 22px) clamp(10px, 1.6vw, 22px) 0;
   padding: 2px;
-  border: 1.5px solid var(--ink);
-  background: var(--paper);
+  background: #fffdf4e8;
   border-radius: 99px;
   gap: .25em;
   font-size: clamp(.85rem, 1.11vw, 1rem);

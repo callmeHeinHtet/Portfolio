@@ -1,6 +1,15 @@
 :global(html):has(.dialog[open]) { overflow: hidden; }
-.dialog {
+.dialog, .page {
   --gutter: clamp(18px, 4vw, 48px);
+}
+.page { max-width: 1100px; margin-inline: auto; }
+.page h1 {
+  font: 800 clamp(2.65rem, 6.2vw, 5rem)/1 var(--display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  margin-bottom: .45em;
+}
+.dialog {
   position: fixed;
   inset: 0;
   margin: auto;
@@ -35,7 +44,18 @@
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-.bar button {
+.bar a, .copy {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  font-weight: 690;
+}
+.copy, .manual { flex: none; margin-left: auto; }
+.copy { color: var(--blue); justify-content: center; min-width: 6em; }
+.manual { width: min(30%, 18rem); padding: .38em; border: 1px solid var(--line); }
+.bar a:hover, .copy:hover { text-decoration: underline; text-underline-offset: 4px; }
+.close {
   flex: none;
   display: grid;
   place-items: center;
@@ -47,7 +67,7 @@
   color: var(--paper);
   transition: background-color .2s;
 }
-.bar button:hover { background: var(--blue); }
+.close:hover { background: var(--blue); }
 .detail { padding: clamp(18px, 3vw, 32px) var(--gutter) var(--gutter); }
 .intro {
   display: grid;
@@ -127,6 +147,15 @@
 .phoneStory .decisions > div { grid-template-columns: 1fr; gap: .4rem; }
 
 @media (max-width: 760px) {
+  .bar { gap: .35rem; font-size: .9rem; }
+  .dialog .copy { min-width: 44px; font-size: 1.16rem; }
+  .dialog .copy span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .intro, .phoneStory, .decisions > div { grid-template-columns: minmax(0, 1fr); }
   .stats {
     order: 1;

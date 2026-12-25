@@ -36,9 +36,9 @@
   margin-top: -1em;
   font-size: clamp(.95rem, 1.2vw, 1.125rem);
 }
-.studies button { display: inline-flex; align-items: center; gap: .32em; min-height: 44px; font-weight: 700; }
-.studies svg, .studies button:hover { color: var(--blue); }
-.studies button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.studies a { display: inline-flex; align-items: center; gap: .32em; min-height: 44px; font-weight: 700; }
+.studies svg, .studies a:hover { color: var(--blue); }
+.studies a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .studies + h3 { margin-top: clamp(20px, 2.3vw, 36px); padding-top: 1em; border-top: 1px solid #bfbeaf; }
 .project { border-top: 1px solid var(--line); }
 .project:last-child { border-bottom: 1px solid var(--line); }

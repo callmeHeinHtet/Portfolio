@@ -60,10 +60,10 @@
 .details { min-height: 0; overflow: hidden; padding-inline: clamp(2.75rem, 4.05vw, 4rem) .5em; }
 .details::after { content: ''; display: block; height: 1.1em; }
 .details p { font-size: clamp(1rem, 1.15vw, 1.15rem); max-width: 48ch; }
-.details button, .credentials a:last-child { display: inline-flex; align-items: center; gap: .4em; font-weight: 720; }
-.details button { margin-top: .6rem; color: var(--blue); }
-.details button:focus-visible { outline-offset: -2px; }
-.details button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.details a, .credentials a:last-child { display: inline-flex; align-items: center; gap: .4em; font-weight: 720; }
+.details a { margin-top: .6rem; color: var(--blue); }
+.details a:focus-visible { outline-offset: -2px; }
+.details a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .credentials { display: flex; align-items: center; gap: clamp(18px, 2vw, 32px); margin-top: 2rem; }
 
 .stack {
@@ -98,6 +98,7 @@
 .cat:hover, .cat:focus-visible { transform: rotate(-6deg) translateY(-10px); }
 .sample {
   position: absolute; right: -11%; bottom: -10%; width: 79%; padding: 3% 3% 1%;
+  text-align: center;
   transform: rotate(6deg); font: 700 clamp(1.2rem, 1.95vw, 1.9rem)/1.5 var(--hand);
   animation: flip .31s ease-out;
 }

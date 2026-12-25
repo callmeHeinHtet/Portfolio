@@ -5,10 +5,11 @@ import { flushSync } from 'react-dom'
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiGrid, FiList } from 'react-icons/fi'
 import type { Project } from '@/data/projects'
 import { githubUrl } from '@/data/contact'
-import CaseStudyModal, { projectScreens, ProjectVisual } from './CaseStudyModal'
+import { projectScreens, ProjectVisual } from './CaseStudyModal'
+import { StudyLink } from './CaseStudies'
 import ProjectArtwork from './ProjectArtwork'
 import ProjectToy from './ProjectToy'
-import Room204, { Room204Code } from './Room204'
+import Room204 from './Room204'
 import styles from './Work.module.css'
 
 const categories = {
@@ -19,7 +20,6 @@ const categories = {
   frontend: 'Frontend',
 }
 type Category = keyof typeof categories
-type Selection = { project: Project; index: number }
 
 // Keep each screenshot in motion between the gallery and its index thumbnail.
 function changeView(update: () => void) {
@@ -31,11 +31,10 @@ function changeView(update: () => void) {
   page.startViewTransition(() => flushSync(update))
 }
 
-function ProjectCard({ project, position, list, select }: {
+function ProjectCard({ project, position, list }: {
   project: Project
   position: number
   list: boolean
-  select: (selection: Selection) => void
 }) {
   const [{ index, step }, setScreen] = useState({ index: 0, step: 0 })
   const featured = project.featured
@@ -57,11 +56,10 @@ function ProjectCard({ project, position, list, select }: {
   const details = phone ? 'Preview app' : 'View case study'
   const action = project.action ?? (featured ? 'Visit site' : null)
   const open = (
-    <button className={styles.open} type="button" aria-haspopup="dialog" data-play-control=""
-      aria-label={compact ? project.title + ' — ' + details : details + ' for ' + project.title}
-      onClick={() => select({ project, index })}>
+    <StudyLink slug={project.slug} index={index} className={styles.open} data-play-control=""
+      aria-label={compact ? project.title + ' — ' + details : details + ' for ' + project.title}>
       {compact ? project.title : details} <FiArrowRight aria-hidden />
-    </button>
+    </StudyLink>
   )
 
   return (
@@ -105,12 +103,7 @@ function ProjectCard({ project, position, list, select }: {
         )}
         <h3 className={styles.title}>{compact ? open : project.title}</h3>
         <p className={styles.description}>{project.description}</p>
-        {featured && !list && (
-          <>
-            <Room204 start={featured.theme} inline />
-            <Room204Code />
-          </>
-        )}
+        {featured && !list && <Room204 start={featured.theme} inline />}
         {featured && list && (
           <p className={styles.highlight}>
             <svg viewBox="0 0 27 24" fill="none" aria-hidden className="ink-trace">
@@ -128,17 +121,16 @@ function ProjectCard({ project, position, list, select }: {
               <FiArrowUpRight aria-hidden />
             </a>
           )}
-          {featured && list && <Room204Code />}
         </div>}
       </div>
       {list && <span className={styles.category}>{categories[project.category]}</span>}
       {!list && featured?.theme === 'hotel' && (
-        <div className={styles.connection} aria-hidden>
-          <svg className="ink-trace" viewBox="0 0 126 54" fill="none">
+        <div className={styles.connection}>
+          <svg className="ink-trace" viewBox="0 0 126 54" fill="none" aria-hidden>
             <path pathLength="1" d="M3 4C16 39 58 50 70 29C80 10 39 23 66 39Q82 49 122 36" />
           </svg>
           <span>Lunch for Room 204</span>
-          <svg className="ink-trace" viewBox="0 0 120 52" fill="none">
+          <svg className="ink-trace" viewBox="0 0 120 52" fill="none" aria-hidden>
             <path pathLength="1" d="M3 9Q89-9 111 46M94 37L112 47L116 27" />
           </svg>
         </div>
@@ -150,7 +142,6 @@ function ProjectCard({ project, position, list, select }: {
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const [category, setCategory] = useState<Category>('all')
   const [isList, setIsList] = useState(false)
-  const [selected, setSelected] = useState<Selection | null>(null)
   const [toyVersion, setToyVersion] = useState(0)
   const visible = projects.filter(project => category === 'all' || project.category === category)
   const features = visible.filter(project => project.featured)
@@ -161,7 +152,6 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       setToyVersion(value => value + 1)
       setCategory('all')
       setIsList(false)
-      setSelected(null)
     }
     window.addEventListener('playground:reset', reset)
     return () => window.removeEventListener('playground:reset', reset)
@@ -171,8 +161,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
     return (
       <ul key={layout + toyVersion} className={layout}>
         {items.map(project => (
-          <ProjectCard key={project.title} position={projects.indexOf(project)}
-            project={project} list={isList} select={setSelected} />
+          <ProjectCard key={project.slug} position={projects.indexOf(project)}
+            project={project} list={isList} />
         ))}
       </ul>
     )
@@ -225,7 +215,6 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={styles.github}>
         More on GitHub <FiArrowUpRight aria-hidden />
       </a>
-      {selected && <CaseStudyModal project={selected.project} initialIndex={selected.index} onClose={() => setSelected(null)} />}
     </>
   )
 }

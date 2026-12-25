@@ -27,6 +27,11 @@
   transition: background .16s, transform .16s, box-shadow .16s;
 }
 .trigger svg { font-size: 1.18em; stroke-width: 2.25; }
+[data-theme] .trigger:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: #fffdf4e8;
+  box-shadow: none;
+  border-color: transparent;
+}
 .trigger:hover, .trigger:focus-visible { background: var(--yellow); transform: translateY(-2px); }
 .trigger:active { transform: translate(2px, 3px); box-shadow: none; }
 .trigger[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: white; box-shadow: none; }

@@ -15,6 +15,7 @@ export interface ProjectShot {
 }
 
 export interface Project {
+  slug: string;
   title: string;
   description: string;
   featured?: {
@@ -50,8 +51,13 @@ export interface Project {
   aspect?: 'phone' | 'desktop' | 'artwork';
 }
 
+export function studyPath(slug: string) {
+  return `/work/${slug}`
+}
+
 export const projects: Project[] = [
   {
+    slug: 'aung-naing-thu-hotel',
     title: 'Aung Naing Thu Hotel',
     description:
       'I built a Next.js and PostgreSQL booking system for a 47-room hotel in Pyapon, Myanmar. The multi-room upgrade preserved all 3,870 booking records.',
@@ -139,6 +145,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'restroflow',
     title: 'RestroFlow',
     description:
       'I built a point-of-sale system in React and TypeScript for the restaurant next door. Staff can charge meals to a room and retry after a Wi-Fi drop without billing guests twice.',
@@ -223,6 +230,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'beat-deck',
     title: 'Beat Deck',
     description:
       'A six-voice drum machine for making loops and saving them as WAV files.',
@@ -257,6 +265,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'rsu-library',
     title: 'RSU Library',
     description:
       'A bilingual library assistant for Rangsit University, in English and Thai.',
@@ -309,6 +318,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'stay',
     title: 'STAY/',
     description:
       'A Flutter hotel app for reservations, digital keys and room service.',
@@ -360,6 +370,7 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'splitr',
     title: 'Splitr',
     description:
       'Snap a receipt, assign dishes and send each friend a payment link.',
