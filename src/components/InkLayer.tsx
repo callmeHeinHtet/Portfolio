@@ -13,18 +13,16 @@ type Point = { x: number; y: number }
 type Stroke = { points: Point[]; color: string; path: string }
 type Props = {
   active: boolean
-  erasing: boolean
   lines: MutableRefObject<Point[][]>
   close: () => void
 }
 
 // SVG uses document pixels, so the drawing and mini Hein share one collision surface.
-export default function InkLayer({ active, erasing, lines, close }: Props) {
+export default function InkLayer({ active, lines, close }: Props) {
   const [pen, setPen] = useState(pens[0])
   const [strokes, setStrokes] = useState<Stroke[]>([])
   const drag = useRef<{ id: number; stroke: Stroke }>()
   const live = useRef<SVGPathElement>(null)
-  const surface = useRef<SVGSVGElement>(null)
   const update = useCallback((next: Stroke[]) => {
     lines.current = next.map(stroke => stroke.points)
     setStrokes(next)
@@ -51,24 +49,6 @@ export default function InkLayer({ active, erasing, lines, close }: Props) {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [active, strokes, undo, update])
-
-  useEffect(() => {
-    if (!erasing) return
-    function erase(event: PointerEvent) {
-      if (!(event.buttons & 1) || !event.isPrimary) return
-      const hit = document.elementFromPoint(event.clientX, event.clientY)
-      const index = hit?.getAttribute('data-stroke')
-      if (index != null && surface.current?.contains(hit)) {
-        update(strokes.filter((_, i) => i !== Number(index)))
-      }
-    }
-    document.addEventListener('pointerdown', erase, true)
-    document.addEventListener('pointermove', erase, true)
-    return () => {
-      document.removeEventListener('pointerdown', erase, true)
-      document.removeEventListener('pointermove', erase, true)
-    }
-  }, [erasing, strokes, update])
 
   function draw(event: ReactPointerEvent<SVGSVGElement>) {
     if (!active || !event.isPrimary) return
@@ -107,16 +87,13 @@ export default function InkLayer({ active, erasing, lines, close }: Props) {
 
   return (
     <>
-      <svg ref={surface} className={styles.surface} data-active={active} aria-hidden="true"
+      <svg className={styles.surface} data-active={active} aria-hidden="true"
         fill="none" strokeLinecap="round" strokeLinejoin="round"
         onPointerDown={draw} onPointerMove={draw} onPointerUp={draw}
         onLostPointerCapture={finish}>
         <path ref={live} stroke={pen[1]} strokeWidth="5" />
         {strokes.map(({ path, color }, i) => (
-          <g key={i}>
-            <path d={path} stroke={color} strokeWidth="5" />
-            {erasing && <path data-play-control="" data-stroke={i} d={path} stroke="transparent" strokeWidth="26" />}
-          </g>
+          <path key={i} d={path} stroke={color} strokeWidth="5" />
         ))}
       </svg>
       {active && (

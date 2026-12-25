@@ -6,7 +6,9 @@ import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiGrid, FiList } from 'react
 import type { Project } from '@/data/projects'
 import { githubUrl } from '@/data/contact'
 import CaseStudyModal, { projectScreens, ProjectVisual } from './CaseStudyModal'
+import ProjectArtwork from './ProjectArtwork'
 import ProjectToy from './ProjectToy'
+import Room204 from './Room204'
 import styles from './Work.module.css'
 
 const categories = {
@@ -35,16 +37,32 @@ function ProjectCard({ project, position, list, select }: {
   list: boolean
   select: (selection: Selection) => void
 }) {
-  const [index, setIndex] = useState(0)
+  const [{ index, step }, setScreen] = useState({ index: 0, step: 0 })
   const featured = project.featured
   const screens = featured ? projectScreens(project) : []
+  function moveScreen(step: number) {
+    setScreen(({ index }) => ({ index: (index + step + screens.length) % screens.length, step }))
+  }
   const phone = !project.aspect || project.aspect === 'phone'
   const visual = (
     <ProjectVisual image={screens[index]?.src ?? project.image} alt=""
       sizes={list ? '128px' : phone ? '(max-width: 760px) 30vw, 220px' : '(max-width: 760px) 85vw, 44vw'} />
   )
-  const details = phone ? 'Preview app' : 'Read case study'
+  const preview = project.aspect === 'artwork' ? visual : (
+    <div className={phone ? styles.mobile : styles.desktop}>
+      <div key={index} className={styles.frame} data-step={step}>{visual}</div>
+    </div>
+  )
+  const compact = !featured && !list
+  const details = phone ? 'Preview app' : 'View case study'
   const action = project.action ?? (featured ? 'Visit site' : null)
+  const open = (
+    <button className={styles.open} type="button" aria-haspopup="dialog" data-play-control=""
+      aria-label={compact ? project.title + ' — ' + details : details + ' for ' + project.title}
+      onClick={() => select({ project, index })}>
+      {compact ? project.title : details} <FiArrowRight aria-hidden />
+    </button>
+  )
 
   return (
     <li className={styles.project} data-toy="card" data-theme={featured?.theme}>
@@ -53,17 +71,12 @@ function ProjectCard({ project, position, list, select }: {
           backgroundColor: featured ? undefined : project.accent,
           viewTransitionName: 'work-' + position,
         }}>
-          {project.aspect === 'artwork' ? visual : (
-            <div className={phone ? styles.mobile : styles.desktop}>
-              <div key={index} className={styles.frame}>{visual}</div>
-            </div>
-          )}
+          {compact ? <ProjectArtwork title={project.title}>{preview}</ProjectArtwork> : preview}
         </div>
         {!list && <ProjectToy title={project.title} />}
         {!list && screens.length > 1 && (
           <div className={styles.pager} data-play-control="" role="group" aria-label={project.title + ' screens'}>
-            <button type="button" aria-label={'Previous ' + project.title + ' screen'}
-              onClick={() => setIndex(i => (i + screens.length - 1) % screens.length)}>
+            <button type="button" aria-label={'Previous ' + project.title + ' screen'} onClick={() => moveScreen(-1)}>
               <FiArrowLeft aria-hidden />
             </button>
             <span role="status" aria-atomic="true">
@@ -71,8 +84,7 @@ function ProjectCard({ project, position, list, select }: {
               {index + 1} / {screens.length}
               <span className={styles.srOnly}>. {screens[index].caption}</span>
             </span>
-            <button type="button" aria-label={'Next ' + project.title + ' screen'}
-              onClick={() => setIndex(i => (i + 1) % screens.length)}>
+            <button type="button" aria-label={'Next ' + project.title + ' screen'} onClick={() => moveScreen(1)}>
               <FiArrowRight aria-hidden />
             </button>
           </div>
@@ -91,26 +103,19 @@ function ProjectCard({ project, position, list, select }: {
             {featured.label}
           </div>
         )}
-        <h3 className={styles.title}>{project.title}</h3>
+        <h3 className={styles.title}>{compact ? open : project.title}</h3>
         <p className={styles.description}>{project.description}</p>
-        {featured && (
-          <ul className={styles.highlights}>
-            {(list ? featured.highlights.slice(-1) : featured.highlights).map(line => (
-              <li key={line}>
-                <svg viewBox="0 0 27 24" fill="none" aria-hidden className="ink-trace">
-                  <path pathLength="1" d="M3 12q4 2 7 8Q16 9 25 3"/>
-                </svg>
-                {line}
-              </li>
-            ))}
-          </ul>
+        {featured && !list && <Room204 start={featured.theme} inline />}
+        {featured && list && (
+          <p className={styles.highlight}>
+            <svg viewBox="0 0 27 24" fill="none" aria-hidden className="ink-trace">
+              <path pathLength="1" d="M3 12q4 2 7 8Q16 9 25 3"/>
+            </svg>
+            {featured.highlight}
+          </p>
         )}
-        <div className={styles.actions}>
-          <button className={styles.open} type="button" aria-haspopup="dialog" data-play-control=""
-            aria-label={details + ' for ' + project.title}
-            onClick={() => select({ project, index })}>
-            {details} <FiArrowRight aria-hidden />
-          </button>
+        {!compact && <div className={styles.actions}>
+          {open}
           {action && (
             <a href={project.demo ?? project.link} className={styles.launch} data-play-control=""
               target={project.action ? undefined : '_blank'} rel="noopener noreferrer">
@@ -118,13 +123,19 @@ function ProjectCard({ project, position, list, select }: {
               <FiArrowUpRight aria-hidden />
             </a>
           )}
-        </div>
+        </div>}
       </div>
       {list && <span className={styles.category}>{categories[project.category]}</span>}
       {!list && featured?.theme === 'hotel' && (
-        <svg viewBox="0 0 214 93" className={styles.connection + ' ink-trace'} aria-hidden fill="none">
-          <path pathLength="1" d="M5 8c10 31 94 81 113 44 15-30-43-22-19 6 22 25 78 4 107 22m-10-16 11 17-20 5"/>
-        </svg>
+        <div className={styles.connection} aria-hidden>
+          <svg className="ink-trace" viewBox="0 0 126 54" fill="none">
+            <path pathLength="1" d="M3 4C16 39 58 50 70 29C80 10 39 23 66 39Q82 49 122 36" />
+          </svg>
+          <span>Lunch for Room 204</span>
+          <svg className="ink-trace" viewBox="0 0 120 52" fill="none">
+            <path pathLength="1" d="M3 9Q89-9 111 46M94 37L112 47L116 27" />
+          </svg>
+        </div>
       )}
     </li>
   )

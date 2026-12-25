@@ -53,7 +53,7 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   align-items: center;
-  gap: var(--gutter);
+  gap: clamp(20px, 2.5vw, 28px) var(--gutter);
   margin-bottom: clamp(20px, 3vw, 34px);
 }
 .intro p { font-size: clamp(1.04rem, 1.7vw, 1.23rem); line-height: 1.45; text-wrap: pretty; }
@@ -101,6 +101,8 @@
   border-radius: 10px;
   border: 1px solid var(--line);
 }
+.slide { position: absolute; inset: 0; }
+.slide[aria-hidden=true] { opacity: 0; pointer-events: none; }
 .story figcaption { margin-top: .7rem; font-size: .94rem; color: var(--muted); }
 .detail h3 { margin-block: clamp(28px, 4vw, 42px) 16px; font-size: clamp(1.5rem, 3vw, 2rem); }
 .decisions > div {
@@ -127,6 +129,7 @@
 @media (max-width: 760px) {
   .intro, .phoneStory, .decisions > div { grid-template-columns: minmax(0, 1fr); }
   .stats {
+    order: 1;
     display: flex;
     justify-content: space-around;
     gap: .5rem;
@@ -142,9 +145,24 @@
   .decisions > div { gap: .4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dialog[open] { animation: appear .28s cubic-bezier(.2,.8,.2,1); }
-  .shot { animation: appear .24s ease-out; }
+  .dialog { transition: opacity .2s ease-out, transform .32s var(--ease-paper); }
+  .dialog::backdrop { transition: opacity .22s ease-out; }
+  @starting-style {
+    .dialog[open] { opacity: 0; transform: translateY(20px) scale(.98); }
+    .dialog[open]::backdrop { opacity: 0; }
+  }
+  .dialog[data-closing], .dialog[data-closing]::backdrop {
+    opacity: 0;
+    transition-duration: .16s;
+    transition-timing-function: ease-in;
+  }
+  .dialog[data-closing] { transform: translateY(12px) scale(.99); }
+  .slide { transition: opacity .2s ease-out, transform .32s var(--ease-paper); }
+  .slide[aria-hidden=true] { transform: translateX(-4%); }
+  .slide[aria-hidden=false] ~ .slide { transform: translateX(4%); }
+  .screens button[aria-pressed=true]::after {
+    animation: underline .26s var(--ease-paper);
+    transform-origin: left;
+  }
 }
-@keyframes appear {
-  from { opacity: 0; transform: translateY(10px) scale(.985); }
-}
+@keyframes underline { from { transform: rotate(-2deg) scaleX(0); } }

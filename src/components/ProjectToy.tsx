@@ -173,7 +173,7 @@ function BeatPreview() {
   return (
     <>
       {playing && (
-        <span aria-hidden className={styles.beat}>
+        <span aria-hidden className={styles.beat} data-playing="">
           <span style={{ left: 20.5 + step * 4.25 + '%' }} />
         </span>
       )}

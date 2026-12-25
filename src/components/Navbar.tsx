@@ -24,7 +24,7 @@ function Signature() {
   )
 }
 
-export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () => void }) {
+export default function Navbar({ onLogo }: { onLogo: () => void }) {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState('')
   const toggle = useRef<HTMLButtonElement>(null)
@@ -82,7 +82,6 @@ export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () 
           {open ? <FiX /> : <FiMenu />}
         </button>
         <nav id="main-nav" aria-label="Main" className={open ? 'is-open' : ''}>
-          <button type="button" onClick={() => { setOpen(false); play() }}>Play</button>
           {links.map(([label, href]) => {
             const pdf = href.endsWith('.pdf')
             return (

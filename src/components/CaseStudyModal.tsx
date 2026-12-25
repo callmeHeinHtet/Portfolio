@@ -7,6 +7,7 @@ import RestroFlowCover from '@/app/restroflow/Cover'
 import { Image } from '@/components/Image'
 import type { Project } from '@/data/projects'
 import PhonePreview from './PhonePreviewModal'
+import Room204 from './Room204'
 import work from './Work.module.css'
 import styles from './CaseStudyModal.module.css'
 
@@ -48,6 +49,7 @@ export default function CaseStudyModal({ project, initialIndex = 0, onClose }: P
   const [index, setIndex] = useState(gallery[initialIndex] ? initialIndex : 0)
   const phone = !project.aspect || project.aspect === 'phone'
   const shot = gallery[index]
+  const slides = gallery.length ? gallery : [{ src: project.image, label: project.title }]
   const url = project.demo || project.link
 
   useLayoutEffect(() => {
@@ -57,13 +59,26 @@ export default function CaseStudyModal({ project, initialIndex = 0, onClose }: P
     return () => dialog.close()
   }, [])
 
+  function dismiss() {
+    const dialog = panel.current!
+    if (dialog.dataset.closing) return
+    dialog.dataset.closing = 'true'
+    // Keep native focus containment and scroll lock until the exit finishes.
+    const exit = dialog.getAnimations?.() ?? []
+    if (!exit.length) return onClose()
+    Promise.allSettled(exit.map(animation => animation.finished)).then(() => {
+      if (dialog.isConnected) onClose()
+    })
+  }
+
   return (
     <dialog ref={panel} className={styles.dialog} aria-labelledby="work-title"
-      onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+      onCancel={event => { event.preventDefault(); dismiss() }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
       <article>
         <header className={styles.bar}>
           <h2 id="work-title">{project.title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close project"><FiX aria-hidden /></button>
+          <button type="button" onClick={dismiss} aria-label="Close project"><FiX aria-hidden /></button>
         </header>
         <div className={styles.detail}>
           <div className={styles.intro}>
@@ -90,6 +105,7 @@ export default function CaseStudyModal({ project, initialIndex = 0, onClose }: P
                 ))}
               </dl>
             )}
+            {project.featured && <Room204 start={project.featured.theme} />}
           </div>
           <div className={phone ? styles.phoneStory : styles.story}>
             {phone ? (
@@ -105,9 +121,13 @@ export default function CaseStudyModal({ project, initialIndex = 0, onClose }: P
                     ))}
                   </div>
                 )}
-                <div key={index} className={styles.shot}>
-                  <ProjectVisual image={shot?.src ?? project.image} alt={shot ? `${project.title} — ${shot.label}` : project.title}
-                    sizes="(max-width: 960px) 92vw, 880px" />
+                <div className={styles.shot}>
+                  {slides.map((slide, i) => (
+                    <div key={slide.label} className={styles.slide} aria-hidden={i !== index}>
+                      <ProjectVisual image={slide.src} alt={shot ? `${project.title} — ${slide.label}` : project.title}
+                        sizes="(max-width: 960px) 92vw, 880px" />
+                    </div>
+                  ))}
                 </div>
                 {shot && <figcaption aria-live="polite">{shot.caption}</figcaption>}
               </figure>

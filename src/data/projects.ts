@@ -20,7 +20,7 @@ export interface Project {
   featured?: {
     theme: 'hotel' | 'restaurant';
     label: string;
-    highlights: string[];
+    highlight: string;
   };
   longDescription: string;
   image: ProjectImage;
@@ -58,10 +58,7 @@ export const projects: Project[] = [
     featured: {
       theme: 'hotel',
       label: 'Hotel management',
-      highlights: [
-        'Bills use the rate for each night, even when prices change mid-stay.',
-        'The dashboard checks for changes before reloading up to 500 bookings.',
-      ],
+      highlight: 'Change Sunday’s rate in the demo and see which nights it affects.',
     },
     longDescription:
       'If a guest arrives on Friday and the rate goes up on Sunday, how much do they owe? I built the hotel’s billing system to price each night separately and show both rates on one receipt.',
@@ -144,10 +141,7 @@ export const projects: Project[] = [
     featured: {
       theme: 'restaurant',
       label: 'Restaurant POS',
-      highlights: [
-        'Waiters can take orders offline. The orders sync when Wi-Fi returns.',
-        'The hotel checks each order ID so a retry can’t charge a guest twice.',
-      ],
+      highlight: 'Simulate a Wi-Fi drop and retry a room charge without billing the guest twice.',
     },
     longDescription:
       'The Wi-Fi can drop after the hotel receives a room charge but before the waiter sees confirmation. I connected RestroFlow to Aung Naing Thu Hotel so staff can retry the charge without billing the guest twice.',
@@ -193,7 +187,7 @@ export const projects: Project[] = [
     ],
     link: 'https://restroflow-mu.vercel.app',
     demo: '/restroflow',
-    action: 'Try the demo',
+    action: 'Take an order',
     category: 'fullstack',
     status: 'completed',
     accent: '#C2703F',

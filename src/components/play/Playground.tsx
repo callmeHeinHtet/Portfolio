@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
-import { FiChevronDown, FiEdit2, FiMove, FiRotateCcw } from 'react-icons/fi'
-import { TbArrowBigUpLines, TbDeviceGamepad2, TbEraser, TbArrowBarToDown, TbMagnet } from 'react-icons/tb'
+import { FiEdit2, FiX } from 'react-icons/fi'
+import { TbArrowBarToDown } from 'react-icons/tb'
 import Hero from '../Hero'
 import Navbar from '../Navbar'
 import Contact from '../Contact'
@@ -16,11 +16,8 @@ const Buddy = dynamic(() => import('./Buddy'), { ssr: false })
 const Arcade = dynamic(() => import('../Arcade'), { ssr: false })
 
 const tools = [
-  ['move', 'Move', FiMove, 'Drag a letter, picture or project.'],
-  ['draw', 'Draw', FiEdit2, 'Draw a ramp. Drop mini Hein on it.'],
-  ['gravity', 'Gravity', TbArrowBarToDown, 'Catch something and throw it!'],
-  ['magnet', 'Magnet', TbMagnet, 'Move your pointer to pull things in.'],
-  ['erase', 'Erase', TbEraser, 'Rub out a line, letter or picture.'],
+  ['draw', 'Draw', FiEdit2, 'Draw a ramp, then drop me on it.'],
+  ['gravity', 'Gravity', TbArrowBarToDown, 'Tap Gravity again to put everything back.'],
 ] as const
 
 type Mode = typeof tools[number][0] | 'off'
@@ -28,15 +25,10 @@ type Toys = ReturnType<typeof import('./toys').createToys>
 
 export default function Playground({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('off')
-  const [editing, setEditing] = useState(false)
   const [buddy, setBuddy] = useState<'home' | 'roaming' | 'returning'>('home')
   const awake = buddy !== 'home'
   const returning = buddy === 'returning'
   const land = useCallback(() => setBuddy('home'), [])
-  const [dock, setDock] = useState<'auto' | 'open' | 'hidden'>('auto')
-  const [scrolled, setScrolled] = useState(false)
-  const collapsed = dock === 'hidden' || (dock === 'auto' && scrolled)
-  const [inkKey, setInkKey] = useState(0)
   const [message, setMessage] = useState('')
   const [burst, setBurst] = useState<'stars' | 'flowers' | null>(null)
   const [arcade, setArcade] = useState(false)
@@ -72,57 +64,37 @@ export default function Playground({ children }: { children: ReactNode }) {
     }).catch(() => {
       if (!active) return
       setMode('off')
-      setEditing(false)
       hint('The tools didn’t load. Try again.')
     })
     return () => { active = false }
   }, [mode, hint])
 
-  const restore = useCallback(() => {
+  const finish = useCallback((animate: boolean) => {
     toys.current?.reset()
     logo.current.count = 0
     lines.current = []
     setMode('off')
-    setEditing(false)
-    setDock('auto')
-    setInkKey(n => n + 1)
-    setBuddy('home')
+    setBuddy(animate ? 'returning' : 'home')
     setMessage('')
     setBurst(null)
     window.clearTimeout(messageTimer.current)
-    window.dispatchEvent(new Event('playground:reset'))
-  }, [])
-
-  // Keep a small launcher by the work until someone actually starts playing.
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 120)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    if (!animate) window.dispatchEvent(new Event('playground:reset'))
   }, [])
 
   function play() {
-    setDock('open')
+    if (returning) return
     setBuddy('roaming')
     if (buddy === 'roaming') window.dispatchEvent(new Event('playground:summon'))
-    hint('Drag me, toss me or draw me a bridge!')
   }
 
   function recall() {
-    setMessage('')
-    if (mode === 'off') setDock('auto')
-    setBuddy('returning')
+    finish(true)
   }
 
   function select(next: typeof tools[number]) {
-    setDock('open')
-    setEditing(true)
     const [key, , , help] = next
-    if (key === 'draw') setBuddy('roaming')
     setMode(key === mode ? 'off' : key)
-    if (key === mode) hint('Tool off. You can scroll freely.')
-    else if (key === 'draw' && matchMedia('(pointer: coarse)').matches) hint('Draw a ramp. Tap Draw again to scroll.')
-    else hint(help)
+    hint(key === mode ? '' : help)
   }
 
   const jump = () => window.dispatchEvent(new Event('playground:jump'))
@@ -156,7 +128,7 @@ export default function Playground({ children }: { children: ReactNode }) {
       const target = event.target
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) return
       if (event.key === 'Escape') {
-        restore()
+        finish(false)
       } else if (buddy === 'roaming' && event.code === 'Space' && !(target instanceof Element && target.closest('button,a'))) {
         event.preventDefault()
         jump()
@@ -173,49 +145,38 @@ export default function Playground({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', key)
       window.removeEventListener('playground:arcade', openGame)
     }
-  }, [buddy, restore])
+  }, [buddy, finish])
 
   useEffect(() => {
     if (location.hash === '#arcade') setArcade(true)
   }, [])
 
   return (
-    <div className={awake ? 'portfolio pixel-mode' : 'portfolio'} data-editing={editing || undefined}>
+    <div className={awake ? 'portfolio pixel-mode' : 'portfolio'} data-editing={mode !== 'off' || undefined}>
       <a className="skip-link" href="#projects">Skip to work</a>
-      <Navbar play={play} onLogo={tapLogo} />
+      <Navbar onLogo={tapLogo} />
       <main>
-        <Hero awake={awake} returning={returning} play={play} playing={editing} recall={recall} />
+        <Hero awake={awake} returning={returning} play={play} playing={mode !== 'off'} recall={recall} />
         {children}
       </main>
       <Contact />
-      <InkLayer key={inkKey} active={mode === 'draw'} erasing={mode === 'erase'}
-        lines={lines} close={() => setMode('off')} />
+      {buddy === 'roaming' && <InkLayer active={mode === 'draw'} lines={lines} close={() => { setMode('off'); setMessage('') }} />}
       {awake && <Buddy lines={lines} onShake={shake} returning={returning} onLand={land} />}
 
-      <div className={styles.dock} id="play-dock" data-play-control="" data-compact={collapsed}>
+      <div className={styles.dock} id="play-dock" data-play-control="">
         <div role="status" className={styles.hint}>{message}</div>
-        {collapsed ? (
-          <button type="button" className={styles.launcher} aria-label="Open play tools"
-            onClick={() => setDock('open')}>
-            <TbDeviceGamepad2 aria-hidden /> Play
-          </button>
-        ) : (
+        {buddy === 'roaming' && (
           <div className={styles.tools} data-platform="" role="group" aria-label="Play with the page">
-            <button type="button" className={styles.call} onClick={awake ? jump : play} disabled={returning} aria-label="Jump" title={awake ? 'Jump (Space)' : 'Let mini Hein out'}>
-              <TbArrowBigUpLines aria-hidden /><span>Jump</span>
-            </button>
             {tools.map(tool => {
               const [key, name, Icon] = tool
               return <button key={key} type="button" aria-pressed={key === mode}
-                onClick={() => select(tool)} title={name} aria-label={name}>
-                <Icon aria-hidden /><span>{name}</span>
+                onClick={() => select(tool)}>
+                <Icon aria-hidden />{name}
               </button>
             })}
-            <button type="button" aria-label="Restore page" title="Restore page (Esc)" onClick={restore}>
-              <FiRotateCcw aria-hidden /><span>Restore</span>
+            <button type="button" className={styles.done} onClick={recall} title="End play and return Mini Hein to the laptop">
+              <FiX aria-hidden /> Done
             </button>
-            <button type="button" className={styles.hide} aria-label="Hide play tools" title="Hide play tools"
-              onClick={() => { setMode('off'); setMessage(''); setDock('hidden') }}><FiChevronDown aria-hidden /></button>
           </div>
         )}
       </div>

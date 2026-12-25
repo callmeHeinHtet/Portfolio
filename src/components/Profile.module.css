@@ -20,8 +20,14 @@
   stroke-linejoin: round;
 }
 .intro h2 svg { position: absolute; width: 129%; top: 10%; left: -13%; transform: rotate(-5deg); }
-.intro p { max-width: 42ch; font-size: clamp(1.15rem, 1.7vw, 1.55rem); line-height: 1.38; margin: 1.3em 0; }
+.intro p { max-width: 42ch; font-size: clamp(1.15rem, 1.7vw, 1.55rem); line-height: 1.38; margin: 1.3em 0 .7em; }
+.intro p + p { max-width: 50ch; font-size: clamp(1.025rem, 1.35vw, 1.24rem); line-height: 1.55; margin: 0 0 1.55em; text-wrap: pretty; color: #414139; }
 .intro strong { font-weight: 760; }
+.taps { position: relative; white-space: nowrap; }
+.taps svg {
+  position: absolute; width: 104%; height: .6em; left: -2%; top: 93%;
+  fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
 .skills { grid-area: skills; }
 .service { border-top: 1px solid #1516114d; }
 .service:nth-last-child(2) { border-bottom: 1px solid #1516114d; }
@@ -34,16 +40,24 @@
 .service h3 button:is(:hover, [aria-expanded=true]), .credentials a:last-child:hover { color: var(--blue); }
 .sketch { width: 1.42em; stroke-width: 2.5; transition: transform .22s; }
 .service button:hover .sketch { transform: rotate(-10deg) scale(1.12); }
-.details { padding: 0 .5em 1.1em clamp(2.75rem, 4.05vw, 4rem); }
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .32s var(--ease-paper), visibility .32s;
+}
+.fold[aria-hidden=true] { grid-template-rows: 0fr; visibility: hidden; }
+.details { min-height: 0; overflow: hidden; padding-inline: clamp(2.75rem, 4.05vw, 4rem) .5em; }
+.details::after { content: ''; display: block; height: 1.1em; }
 .details p { font-size: clamp(1rem, 1.15vw, 1.15rem); max-width: 48ch; }
 .details button, .credentials a:last-child { display: inline-flex; align-items: center; gap: .4em; font-weight: 720; }
 .details button { margin-top: .6rem; color: var(--blue); }
+.details button:focus-visible { outline-offset: -2px; }
 .details button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .credentials { display: flex; align-items: center; gap: clamp(18px, 2vw, 32px); margin-top: 2rem; }
 
 .stack {
   position: relative; isolation: isolate; grid-area: photo; width: min(83%, 420px);
-  margin: clamp(56px, 5vw, 80px) auto 48px;
+  margin: clamp(64px, 6.7vw, 100px) auto 48px;
 }
 .stack::before, .stack::after, .photo, .sample {
   background: white; border: 2px solid var(--ink); border-radius: 5px; box-shadow: 4px 5px var(--ink);
@@ -107,6 +121,7 @@
   .profile { grid-template-columns: 1fr; grid-template-areas: 'intro' 'photo' 'skills'; }
   .intro h2 { font-size: clamp(3.4rem, 12vw, 4.5rem); }
   .intro p { font-size: 1.12rem; margin-block: 1.2em 0; }
+  .intro p + p { margin: .8em 0 0; }
   .stack { width: min(62%, 274px); margin-block: 58px 64px; }
   .credentials { flex-wrap: wrap; margin-top: 1.6rem; }
   .sample { right: -16%; }

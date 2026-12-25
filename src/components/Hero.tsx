@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { FiArrowDown, FiGithub, FiGlobe, FiLinkedin, FiMail } from 'react-icons/fi'
 import { TbDeviceGamepad2 } from 'react-icons/tb'
 import { githubUrl, gmailComposeUrl, linkedinUrl } from '@/data/contact'
-import KineticTitle from './KineticTitle'
+import KineticTitle, { headline } from './KineticTitle'
 
 const formatTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit',
@@ -35,6 +35,28 @@ function Spark({ className }: { className: string }) {
   )
 }
 
+// The dotted ink and the paper plane follow one curve as the work comes into view.
+function PaperPlane() {
+  return (
+    <svg className="mail-flight" viewBox="0 0 520 108" fill="none" aria-hidden="true">
+      <defs>
+        <path id="mail-route" pathLength="1" d="M288 32C243 54 212 89 154 79C103 70 118 24 141 39C167 56 94 98 28 82" />
+        <mask id="mail-trail">
+          <use href="#mail-route" stroke="white" strokeWidth="9" className="mail-ink" />
+        </mask>
+      </defs>
+      <g stroke="var(--blue)" strokeWidth="2.4" strokeDasharray="4 7" strokeLinecap="round">
+        <path d="M418 26C391 43 353 3 340 24C325 48 380 25 347 13C335 8 314 19 288 32" />
+        <use href="#mail-route" strokeDasharray=".011 .019" mask="url(#mail-trail)" />
+      </g>
+      <g className="mail-plane" stroke="var(--ink)" strokeLinejoin="round" strokeWidth="2.4">
+        <path d="M24 0-19-17-13-2-21 12Z" fill="var(--yellow)" />
+        <path d="M24 0-13-2-18 6-7 3Z" fill="white" />
+      </g>
+    </svg>
+  )
+}
+
 function Character({ pixel, returning, toggle }: { pixel: boolean; returning: boolean; toggle: () => void }) {
   return (
     <button type="button" className="character" data-toy="art" onClick={toggle}
@@ -60,7 +82,7 @@ function Character({ pixel, returning, toggle }: { pixel: boolean; returning: bo
       <span className="art-note">
         {pixel ? 'Come back!' : 'Let me out!'}
         <svg viewBox="0 0 104 76" aria-hidden="true" fill="none">
-          <path d="M8 4C-1 36 50 50 53 25C55 4 14 14 34 44Q52 70 96 57M81 49L99 57 85 70"
+          <path pathLength="1" d="M8 4C-1 36 50 50 53 25C55 4 14 14 34 44Q52 70 96 57M81 49L99 57 85 70"
             stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </span>
@@ -76,7 +98,7 @@ function Character({ pixel, returning, toggle }: { pixel: boolean; returning: bo
         </>
       )}
       <svg className="whirl" viewBox="0 0 92 86" aria-hidden="true" fill="none">
-        <path d="M4 80C4 70 92 32 58 17C31 6 28 60 65 42Q83 35 87 8" stroke="currentColor"
+        <path pathLength="1" d="M4 80C4 70 92 32 58 17C31 6 28 60 65 42Q83 35 87 8" stroke="currentColor"
           strokeWidth="6" strokeLinecap="round" />
       </svg>
     </button>
@@ -97,7 +119,7 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
       <div className="wrap hero-inner">
         <div className="hero-stage">
           <div className="hero-copy">
-            <h1 aria-label="Hey, I’m Hein Htet Soe! Full-stack Developer.">
+            <h1 aria-label={`Hey, I’m Hein Htet Soe! ${headline.join(' ')}`}>
               <span className="hello" data-toy="label">
                 <svg aria-hidden="true" viewBox="0 0 40 46" fill="none">
                   <path d="M29 39 6 34M32 30 8 14M38 22 28 3" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round"/>
@@ -106,7 +128,7 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
               </span>{' '}
               <KineticTitle playing={playing} />
             </h1>
-            <p className="intro">I build web and mobile apps, from a 47-room hotel’s booking system to an AI bill splitter.</p>
+            <p className="intro">I’m a <strong>full-stack developer</strong> in Bangkok. I’ve built and deployed software that handles real bookings, orders, and payments for businesses in Myanmar.</p>
             <div className="hero-actions">
               <a className="pill primary work-link" href="#projects">See my work <FiArrowDown aria-hidden /></a>
               <button type="button" className="play-link" onClick={play}>
@@ -127,6 +149,7 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
         </div>
         <div className="hero-base">
           <LocalTime />
+          <PaperPlane />
           <div className="socials">
             <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FiGithub /></a>
             <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>

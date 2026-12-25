@@ -14,7 +14,6 @@
   user-select: none;
   cursor: crosshair;
 }
-.surface [data-stroke] { pointer-events: stroke; cursor: cell; touch-action: none; }
 .palette {
   position: fixed;
   z-index: 78;
@@ -29,7 +28,6 @@
   background: white;
   color: var(--ink);
   border: 1.5px solid var(--ink);
-  border-radius: 99px;
   box-shadow: 2px 3px var(--ink);
   pointer-events: auto;
   user-select: none;

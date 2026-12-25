@@ -1,5 +1,6 @@
 import Playground from '@/components/play/Playground'
 import ProjectShowcase from '@/components/ProjectShowcase'
+import { SampleStay } from '@/components/Room204'
 import About from '@/components/About'
 import { projects } from '@/data/projects'
 import { githubUrl, linkedinUrl } from '@/data/contact'
@@ -36,12 +37,14 @@ export default function Home() {
     <Playground>
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, '\\u003c') }} />
-      <section id="projects" className="chapter">
-        <div className="wrap">
-          <ProjectShowcase projects={projects} />
-        </div>
-      </section>
-      <About projects={projects} />
+      <SampleStay>
+        <section id="projects" className="chapter">
+          <div className="wrap">
+            <ProjectShowcase projects={projects} />
+          </div>
+        </section>
+        <About projects={projects} />
+      </SampleStay>
     </Playground>
   )
 }

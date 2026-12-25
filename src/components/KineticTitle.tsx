@@ -1,8 +1,11 @@
 import { useRef, type PointerEvent } from 'react'
 
-function word(text: string) {
-  return Array.from(text, (char, i) => (
-    <span key={i} data-letter="" data-toy="letter" className={char === '.' ? 'period' : undefined}>{char}</span>
+export const headline = ['Check-ins &', 'kick drums.']
+
+function line(text: string) {
+  return Array.from(text, (char, i) => char === ' ' ? ' ' : (
+    <span key={i} data-letter="" data-toy="letter"
+      className={char === '&' ? 'ampersand' : char === '.' ? 'period' : undefined}>{char}</span>
   ))
 }
 
@@ -44,10 +47,10 @@ export default function KineticTitle({ playing }: { playing: boolean }) {
   }
 
   return (
-    <span className="type-stage" onPointerDown={grab} onPointerMove={move}
+    <span className="type-stage" aria-hidden="true" onPointerDown={grab} onPointerMove={move}
       onLostPointerCapture={release}>
-      <span className="title-line">{word('Full-stack')}</span>{' '}
-      <span className="title-line">{word('Developer.')}
+      <span className="title-line">{line(headline[0])}</span>{' '}
+      <span className="title-line">{line(headline[1])}
         <svg aria-hidden="true" className="swash" viewBox="0 0 476 34" preserveAspectRatio="none">
           <path d="M4 25Q236 -9 469 10C485 12 470 15 449 15Q234 7 37 30Q-11 36 4 25Z" />
           <path d="M93 31Q212 12 395 18L345 20Q191 22 108 33Z"/>

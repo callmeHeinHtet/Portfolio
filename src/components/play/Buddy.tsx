@@ -27,7 +27,6 @@ function measure(): World {
   const top = Math.min(y, window.scrollY + Math.max(0, header?.bottom ?? 0) + 52)
   const world: World = { top, left, right, y, ledges: [] }
   for (const element of Array.from(document.querySelectorAll('[data-platform], [data-letter]'))) {
-    if (element.closest('[data-erased]')) continue
     const r = element.getBoundingClientRect()
     const edge = {
       left: Math.max(left, r.left + window.scrollX),
@@ -87,7 +86,7 @@ export default function Buddy({ lines, onShake, returning, onLand }: Props) {
       if (drag) return
       wake()
       world = measure()
-      const art = document.querySelector('.character:not([data-erased])')?.getBoundingClientRect()
+      const art = document.querySelector('.character')?.getBoundingClientRect()
       const fromPortrait = art && art.width > 0 && art.top + art.height / 2 > 0 && art.top + art.height / 2 < innerHeight
       b.x = fromPortrait ? art.left + art.width / 2 + scrollX : (world.left + world.right) / 2
       b.y = fromPortrait ? clamp(art.top + art.height * .58 + scrollY, world.top, world.y) : (world.top + world.y) / 2

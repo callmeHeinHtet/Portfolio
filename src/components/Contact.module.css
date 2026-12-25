@@ -89,12 +89,22 @@
 @keyframes press { from { transform: scale(1.18) rotate(-8deg); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* Transforms trap the form below the drawing layer while the pen is active. */
+    :global(.portfolio:not([data-editing])) .postcard {
+      animation: deliver-card ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
     .postmark {
       animation: postmark ease-out both;
       animation-timeline: view();
       animation-range: entry 50% cover 36%;
     }
   }
+}
+@keyframes deliver-card {
+  from { translate: 0 4vh; rotate: -2.5deg; }
+  to { translate: none; rotate: none; }
 }
 @keyframes postmark {
   0% { opacity: 0; scale: 1.5; rotate: 13deg; }
@@ -156,7 +166,7 @@
   .copy { margin-right: -7px; }
   .location { margin: .9em 0 .6em; }
   .links { justify-content: space-between; max-width: 320px; }
-  .bottom { font-size: .82rem; margin-top: 23px; padding-right: 46px; flex-wrap: wrap; gap: 0 8px; }
+  .bottom { font-size: .82rem; margin-top: 23px; flex-wrap: wrap; gap: 0 8px; }
 }
 @media (max-width: 480px) {
   .message label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: .7em 0 .35em; }

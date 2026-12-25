@@ -59,7 +59,10 @@ export default function About({ projects }: { projects: Project[] }) {
               <path pathLength="1" d="M112 12C72-4 3 18 5 56s91 40 116 2C144 23 101 3 61 11" />
             </svg></span>
           </h2>
-          <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer in Bangkok. I design, build and deploy web and mobile apps.</p>
+          <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer based in Bangkok. I studied ICT at Rangsit University.</p>
+          <p>I like building web and mobile apps for busy teams. I share a working prototype early and watch where people pause. I’ll happily spend an afternoon turning <span className={styles.taps}>three taps into one<svg className="ink-trace" viewBox="0 0 174 12" preserveAspectRatio="none" aria-hidden>
+            <path pathLength="1" d="M3 8Q74-2 170 5L109 9" />
+          </svg></span>.</p>
         </div>
 
         <div className={styles.stack} data-toy="art" data-platform="">
@@ -95,11 +98,13 @@ export default function About({ projects }: { projects: Project[] }) {
                     <FiPlus aria-hidden />
                   </button>
                 </h3>
-                <div id={`service-${i}`} hidden={!open} className={styles.details}>
-                  <p>{description}</p>
-                  {open && example && <button type="button" aria-haspopup="dialog" onClick={() => setViewing(true)}>
-                    See {example.title} <FiArrowUpRight aria-hidden />
-                  </button>}
+                <div id={`service-${i}`} aria-hidden={!open} className={styles.fold}>
+                  <div className={styles.details}>
+                    <p>{description}</p>
+                    <button type="button" disabled={!open} aria-haspopup="dialog" onClick={() => setViewing(true)}>
+                      See {project} <FiArrowUpRight aria-hidden />
+                    </button>
+                  </div>
                 </div>
               </div>
             )

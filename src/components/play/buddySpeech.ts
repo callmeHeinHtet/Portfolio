@@ -8,6 +8,7 @@ const thoughts = [
   'I can walk on ink!',
   'How tall am I in rem?',
   'Bet I can jump that.',
+  'Tap me to jump!',
   'Do pixels get hungry?',
   'I hid a game in here.',
   'I coded my own shoes.',

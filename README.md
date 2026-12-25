@@ -2,7 +2,9 @@
 
 A Next.js 14 and TypeScript portfolio. Press **Play with Hein** to release a pixel character onto the page. Tap him to jump or drag and throw him. With the character focused, use the arrow keys to steer and jump.
 
-The floating toolbar follows visitors from the introduction through the contact section. Draw a bridge, ramp or enclosure for Hein. Move, Gravity, Magnet and Erase act on letters, artwork, project cards and headings. Tap the active tool again to stop using it. Restore or Escape clears the drawings and page effects and resets the project previews. The contact form keeps its contents.
+Play switches the page to pixel mode and brings up three controls. Use Draw to build a bridge for Hein or Gravity to drop and throw letters, artwork and project cards. Tap the active tool again to stop it. Done clears the page effects and returns Hein to the laptop. Escape also resets the project previews. The contact form keeps its contents.
+
+The hotel and RestroFlow project cards and case studies share a sample Room 204 bill. Change the Sunday rate or retry a meal charge after a simulated Wi-Fi drop. Reset or reload to start over. No guest data or live payment services are involved.
 
 An element marked `data-toy` can be moved, and `data-platform` makes its upper edge walkable. Mark nested controls with `data-play-control` to keep them interactive. Strokes and collisions use document coordinates. The physics tests run with `node --test tools/buddy.test.mjs` on Node 24.
 

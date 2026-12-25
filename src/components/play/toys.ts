@@ -1,10 +1,10 @@
 import { Bodies, Body, Composite, Engine, Sleeping } from 'matter-js'
 
-type Mode = 'move' | 'gravity' | 'magnet' | 'erase' | 'draw' | 'off'
+type Mode = 'gravity' | 'draw' | 'off'
 type Point = { x: number; y: number }
 type Toy = Point & { el: HTMLElement; angle: number; scale: number }
 type Drag = Point & {
-  id: number; toy: Toy; body?: Body; origin: Point; last: Point; velocity: Point; time: number
+  id: number; toy: Toy; body: Body; anchor: Point; origin: Point; last: Point; velocity: Point; time: number
 }
 
 const controls = '#play-dock,[data-play-control],dialog,form,input,textarea,select,[contenteditable=true]'
@@ -17,8 +17,6 @@ html[data-toy-mode] [data-toy] {
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-html[data-toy-mode="magnet"] [data-toy] { cursor: crosshair; }
-html[data-toy-mode="erase"] [data-toy] { cursor: cell; }
 html[data-toy-mode] [data-toy][data-held] { cursor: grabbing; z-index: 12; }
 html[data-toy-mode] [data-toy] [data-play-control] { cursor: pointer; }
 [data-toy][data-moved] {
@@ -26,7 +24,6 @@ html[data-toy-mode] [data-toy] [data-play-control] { cursor: pointer; }
   transform-origin: center; transition: none; z-index: 5;
 }
 [data-toy][data-moved="static"] { position: relative; }
-[data-toy][data-erased] { visibility: hidden !important; pointer-events: none !important; }
 `
 
 function paint(toy: Toy) {
@@ -38,16 +35,14 @@ function paint(toy: Toy) {
 }
 
 function restore({ el, x, y, angle, scale }: Toy, animate: boolean) {
-  const erased = el.hasAttribute('data-erased')
   delete el.dataset.moved
-  delete el.dataset.erased
   el.style.removeProperty('--toy-offset')
   el.style.removeProperty('--toy-angle')
   el.style.removeProperty('--toy-scale')
-  if (animate && el.isConnected && (erased || x || y || angle || scale !== 1)) {
+  if (animate && el.isConnected && (x || y || angle || scale !== 1)) {
     el.animate([
-      { translate: x + 'px ' + y + 'px', scale: erased ? '.6' : String(scale), rotate: angle + 'rad', opacity: erased ? 0 : 1 },
-      { translate: 'none', scale: 'none', rotate: 'none', opacity: 1 },
+      { translate: x + 'px ' + y + 'px', scale: String(scale), rotate: angle + 'rad' },
+      { translate: 'none', scale: 'none', rotate: 'none' },
     ], { duration: 420, easing: 'cubic-bezier(.2,.73,.2,1.12)' })
   }
 }
@@ -59,13 +54,10 @@ export function createToys() {
   const toys = new Map<HTMLElement, Toy>()
   const engine = Engine.create({ enableSleeping: true })
   const falling = new Map<Toy, { body: Body; origin: Point }>()
-  const magnets: { toy: Toy; center: Point; home: Point; velocity: Point }[] = []
   const events = new AbortController()
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  let mode: Mode = 'off'
+  let active = false
   let drag: Drag | undefined
-  let erasing: (Point & { id: number }) | undefined
-  let pointer: Point | undefined
   let ignoreClick = false
   let frame = 0
   let refreshTimer = 0
@@ -82,27 +74,19 @@ export function createToys() {
     return toy
   }
 
-  function target(node: EventTarget | null) {
-    if (!(node instanceof Element) || node.closest(controls)) return
-    const el = node.closest<HTMLElement>('[data-toy]')
-    if (el && !el.hasAttribute('data-erased')) return track(el)
-  }
-
   function release() {
     if (!drag) return
     const { id, toy, body, velocity, time } = drag
     drag = undefined
     delete toy.el.dataset.held
     if (toy.el.hasPointerCapture(id)) toy.el.releasePointerCapture(id)
-    if (body) {
-      Body.setStatic(body, false)
-      Sleeping.set(body, false)
-      if (performance.now() - time < 100) {
-        Body.setVelocity(body, velocity)
-        Body.setAngularVelocity(body, velocity.x * .012)
-      }
-      wake()
+    Body.setStatic(body, false)
+    Sleeping.set(body, false)
+    if (performance.now() - time < 100) {
+      Body.setVelocity(body, velocity)
+      Body.setAngularVelocity(body, velocity.x * .012)
     }
+    wake()
   }
 
   function pause() {
@@ -111,10 +95,8 @@ export function createToys() {
     clearTimeout(refreshTimer)
     frame = lag = 0
     falling.clear()
-    magnets.length = 0
     Composite.clear(engine.world, false)
     Engine.clear(engine)
-    erasing = pointer = undefined
   }
 
   function wake() {
@@ -136,28 +118,7 @@ export function createToys() {
     let moving = false
     while (lag >= dt) {
       lag -= dt
-      if (mode === 'gravity') Engine.update(engine, dt)
-      for (const { toy, center, home, velocity } of magnets) {
-        const dx = pointer ? pointer.x - center.x : 0
-        const dy = pointer ? pointer.y - center.y : 0
-        const radius = clamp(width * .32, 200, 375)
-        const force = clamp(1.45 * (1 - Math.hypot(dx, dy) / radius), 0, reduce.matches ? .38 : .95)
-        const aimX = home.x + dx * force, aimY = home.y + dy * force
-        velocity.x = (velocity.x + (aimX - toy.x) * .16) * .74
-        velocity.y = (velocity.y + (aimY - toy.y) * .16) * .74
-        if (Math.hypot(velocity.x, velocity.y, aimX - toy.x, aimY - toy.y) < .1) {
-          toy.x = aimX
-          toy.y = aimY
-          velocity.x = velocity.y = 0
-        } else {
-          toy.x += velocity.x
-          toy.y += velocity.y
-          moving = true
-        }
-      }
-    }
-    for (const { toy } of magnets) {
-      if (toy.x || toy.y || toy.el.hasAttribute('data-moved')) paint(toy)
+      Engine.update(engine, dt)
     }
     falling.forEach(({ body, origin }, toy) => {
       if (body.isStatic) return
@@ -178,7 +139,7 @@ export function createToys() {
   // Physics operates on one viewport at a time. Leave settled pieces on the page
   // where they fell instead of dragging a growing pile along as the visitor scrolls.
   function scene() {
-    if (mode !== 'gravity' && mode !== 'magnet') return
+    if (!active) return
     if (drag) { refresh(); return }
     const previousWidth = width, previousHeight = height
     width = document.documentElement.clientWidth
@@ -189,23 +150,17 @@ export function createToys() {
       falling.forEach(({ body }, toy) => { if (body.isSleeping || body.isStatic) settled.add(toy) })
     }
     pause()
-    if (mode === 'gravity') {
-      const wall = (x: number, y: number, w: number, h: number) => Bodies.rectangle(x, y, w, h, { isStatic: true })
-      Composite.add(engine.world, [
-        wall(width / 2, -70, width + 280, 140), wall(width / 2, height + 70, width + 280, 140),
-        wall(-70, height / 2, 140, height), wall(width + 70, height / 2, 140, height),
-      ])
-    }
-    document.querySelectorAll<HTMLElement>('[data-toy]:not([data-erased])').forEach(el => {
+    const wall = (x: number, y: number, w: number, h: number) => Bodies.rectangle(x, y, w, h, { isStatic: true })
+    Composite.add(engine.world, [
+      wall(width / 2, -70, width + 280, 140), wall(width / 2, height + 70, width + 280, 140),
+      wall(-70, height / 2, 140, height), wall(width + 70, height / 2, 140, height),
+    ])
+    document.querySelectorAll<HTMLElement>('[data-toy]').forEach(el => {
       const r = el.getBoundingClientRect()
       if (!r.width || !r.height || r.right < 0 || r.left > width || r.bottom < 0 ||
           r.top > innerHeight || getComputedStyle(el).visibility !== 'visible') return
       const toy = track(el)
       const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-      if (mode === 'magnet') {
-        magnets.push({ toy, center, home: { x: toy.x, y: toy.y }, velocity: { x: 0, y: 0 } })
-        return
-      }
       const letter = el.dataset.toy === 'letter'
       const scale = Math.min(letter ? .88 : .8, width * .5 / el.offsetWidth, height * .43 / el.offsetHeight)
       const w = Math.max(10, el.offsetWidth * scale * (letter ? .89 : .97))
@@ -226,75 +181,50 @@ export function createToys() {
       falling.set(toy, { body, origin: { x: center.x - toy.x, y: center.y - toy.y } })
       Composite.add(engine.world, body)
     })
-    if (mode === 'gravity') wake()
+    wake()
   }
 
   function refresh() {
-    if (mode === 'magnet' || mode === 'gravity') {
-      clearTimeout(refreshTimer)
-      refreshTimer = window.setTimeout(scene, 100)
-    }
+    if (!active) return
+    clearTimeout(refreshTimer)
+    refreshTimer = window.setTimeout(scene, 100)
   }
 
   function down(e: PointerEvent) {
     if (!e.isPrimary || e.button !== 0) return
     ignoreClick = false
-    if (mode === 'off' || mode === 'draw') return
-    if (e.target instanceof Element && e.target.closest(controls) && !e.target.hasAttribute('data-stroke')) return
-    const toy = target(e.target)
-    if (mode === 'erase') {
-      erasing = { ...point(e), id: e.pointerId }
-      if (toy) { toy.el.dataset.erased = ''; ignoreClick = true }
-      return
-    }
-    if (mode === 'magnet') { pointer = point(e); wake(); return }
-    if (!toy || drag) return
+    if (!active || drag || !(e.target instanceof Element) || e.target.closest(controls)) return
+    const el = e.target.closest<HTMLElement>('[data-toy]')
+    const toy = el && toys.get(el)
+    const piece = toy && falling.get(toy)
+    if (!toy || !piece) return
     e.preventDefault()
-    const body = falling.get(toy)?.body
-    if (body && !body.isStatic) Body.setStatic(body, true)
-    drag = { toy, id: e.pointerId, body, x: toy.x, y: toy.y, last: point(e), origin: point(e),
-      velocity: { x: 0, y: 0 }, time: performance.now() }
+    if (!piece.body.isStatic) Body.setStatic(piece.body, true)
+    drag = { toy, id: e.pointerId, body: piece.body, anchor: piece.origin, x: toy.x, y: toy.y,
+      last: point(e), origin: point(e), velocity: { x: 0, y: 0 }, time: performance.now() }
     toy.el.setPointerCapture(e.pointerId)
     toy.el.dataset.held = ''
   }
 
   function move(e: PointerEvent) {
-    if (mode === 'magnet') {
-      if (e.target instanceof Element && e.target.closest(controls)) return
-      pointer = point(e)
-      wake()
-    }
-    if (erasing?.id === e.pointerId) {
-      const dx = e.clientX - erasing.x, dy = e.clientY - erasing.y
-      const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10))
-      for (let i = 1; i <= samples; i++) {
-        const hit = target(document.elementFromPoint(erasing.x + dx * i / samples, erasing.y + dy * i / samples))
-        if (hit) { hit.el.dataset.erased = ''; ignoreClick = true }
-      }
-      erasing = { ...point(e), id: e.pointerId }
-    }
     if (!drag || drag.id !== e.pointerId) return
-    const { toy, body, origin } = drag
+    const { toy, body, origin, anchor } = drag
     const dx = e.clientX - origin.x, dy = e.clientY - origin.y
     if (!ignoreClick && Math.hypot(dx, dy) < 3) return
     ignoreClick = true
     toy.x = drag.x + dx
     toy.y = drag.y + dy
     paint(toy)
-    if (body) {
-      const now = performance.now()
-      const dt = 16 / Math.max(8, now - drag.time)
-      drag.velocity = { x: clamp((e.clientX - drag.last.x) * dt, -22, 22), y: clamp((e.clientY - drag.last.y) * dt, -22, 22) }
-      const anchor = falling.get(toy)!.origin
-      Body.setPosition(body, { x: anchor.x + toy.x, y: anchor.y + toy.y })
-      drag.last = point(e)
-      drag.time = now
-      wake()
-    }
+    const now = performance.now()
+    const dt = 16 / Math.max(8, now - drag.time)
+    drag.velocity = { x: clamp((e.clientX - drag.last.x) * dt, -22, 22), y: clamp((e.clientY - drag.last.y) * dt, -22, 22) }
+    Body.setPosition(body, { x: anchor.x + toy.x, y: anchor.y + toy.y })
+    drag.last = point(e)
+    drag.time = now
+    wake()
   }
 
   function up(e: PointerEvent) {
-    if (e.pointerId === erasing?.id) erasing = undefined
     if (e.pointerId === drag?.id) release()
   }
 
@@ -315,7 +245,7 @@ export function createToys() {
   }, options)
   window.addEventListener('scroll', refresh, { signal: events.signal, passive: true })
   window.addEventListener('resize', refresh, options)
-  window.addEventListener('blur', () => { release(); erasing = undefined }, options)
+  window.addEventListener('blur', release, options)
   const observer = new ResizeObserver(refresh)
   observer.observe(document.documentElement)
   // Switching the pixel font can move the letters without resizing the page.
@@ -333,18 +263,20 @@ export function createToys() {
   })
   changes.observe(document.body, { childList: true, subtree: true })
 
-  function setMode(next: Mode) {
-    pause()
-    mode = next
-    if (next === 'off' || next === 'draw') delete document.documentElement.dataset.toyMode
-    else document.documentElement.dataset.toyMode = next
-    scene()
-  }
-
   function reset(animate = true) {
-    setMode('off')
+    active = false
+    delete document.documentElement.dataset.toyMode
+    pause()
     toys.forEach(toy => restore(toy, animate && !reduce.matches))
     toys.clear()
+  }
+
+  function setMode(next: Mode) {
+    if (next !== 'gravity') return reset()
+    if (active) return
+    active = true
+    document.documentElement.dataset.toyMode = next
+    scene()
   }
 
   return {
