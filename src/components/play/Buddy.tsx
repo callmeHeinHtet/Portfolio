@@ -86,10 +86,10 @@ export default function Buddy({ lines, onShake, returning, onLand }: Props) {
       if (drag) return
       wake()
       world = measure()
-      const art = document.querySelector('.character')?.getBoundingClientRect()
-      const fromPortrait = art && art.width > 0 && art.top + art.height / 2 > 0 && art.top + art.height / 2 < innerHeight
-      b.x = fromPortrait ? art.left + art.width / 2 + scrollX : (world.left + world.right) / 2
-      b.y = fromPortrait ? clamp(art.top + art.height * .58 + scrollY, world.top, world.y) : (world.top + world.y) / 2
+      const laptop = document.querySelector('.laptop-target')?.getBoundingClientRect()
+      const fromPortrait = laptop && laptop.top > 0 && laptop.top < innerHeight
+      b.x = fromPortrait ? laptop.left + scrollX : (world.left + world.right) / 2
+      b.y = fromPortrait ? clamp(laptop.top + 26 + scrollY, world.top, world.y) : (world.top + world.y) / 2
       b.facing = b.x > (world.left + world.right) / 2 ? -1 : 1
       const target = nearest(b, world, true) ?? world
       if (!fromPortrait || reduced.matches) {
@@ -98,6 +98,7 @@ export default function Buddy({ lines, onShake, returning, onLand }: Props) {
         b.vy = b.vx = 0
         b.support = null
       } else {
+        ctx.canvas.animate([{ scale: 0 }, { scale: 1 }], { duration: 205, easing: 'ease-out' })
         leap(b, world, target)
       }
     }

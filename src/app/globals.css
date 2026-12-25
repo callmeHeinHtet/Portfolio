@@ -166,7 +166,7 @@ button:disabled { cursor: default; }
 }
 .laptop-target { position: absolute; left: var(--laptop-x); top: var(--laptop-y); }
 .art img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pixel-art { display: none; image-rendering: pixelated; }
+.pixel-art { image-rendering: pixelated; }
 .art-note {
   position: absolute; top: 7%; left: 0; transform: rotate(-12deg);
   font: 700 clamp(1.4rem, 2vw, 2rem)/1 var(--hand);
@@ -248,7 +248,7 @@ button:disabled { cursor: default; }
 }
 .pixel-mode .type-stage { font-size: clamp(5.3rem, min(9.65vw, 17vh), 9.5rem); line-height: .78; }
 .pixel-mode .hello { transform: none; }
-.pixel-mode .swash { display: none; }
+.pixel-mode .swash { visibility: hidden; }
 .pixel-mode .intro { font: 400 clamp(1.4rem, 1.95vw, 1.8rem)/1.14 var(--display); letter-spacing: 0; }
 .pixel-mode #main-nav :is(a, button), .pixel-mode :is(.pill, .play-link) {
   font: 400 1.45rem/1 var(--display);
@@ -258,20 +258,33 @@ button:disabled { cursor: default; }
 .pixel-mode .talk:not([aria-current]) { box-shadow: 4px 4px var(--blue); }
 .pixel-mode .pill:active { transform: translate(4px, 4px); box-shadow: none; }
 .pixel-mode :is(.pill, .play-link) svg { font-size: 1em; }
-.pixel-mode .sketch { clip-path: circle(0 at var(--laptop-x) var(--laptop-y)); }
-.pixel-mode .pixel-art { display: block; }
+.portfolio:not(.pixel-mode) .pixel-art, .pixel-mode .sketch { opacity: 0; visibility: hidden; }
 .pixel-mode .spark { transform: none; }
 .pixel-mode .character:hover .spark { transform: scale(1.25); }
 .pixel-mode .whirl { color: var(--ink); }
-.character[aria-busy=true] .sketch {
-  z-index: 1;
-  clip-path: circle(calc(var(--merge, 0) * 100%) at var(--laptop-x) var(--laptop-y));
-}
-.character[aria-busy=true] .pixel-art {
-  mask-image: radial-gradient(circle at var(--laptop-x) var(--laptop-y),
-    transparent calc(var(--merge, 0) * 100% - 1px), black calc(var(--merge, 0) * 100%));
-}
 .character[aria-busy=true] .art-note { opacity: 0; }
+
+/* Keep the drawing, type and project cards in one snapshot for the reveal. */
+@property --wave-radius {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -1%;
+}
+html[data-theme-shift] #projects [data-platform] { view-transition-name: none !important; }
+html[data-theme-shift]::view-transition { pointer-events: none; }
+html[data-theme-shift=laptop]::view-transition-old(root),
+html[data-theme-shift=laptop]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-shift=laptop]::view-transition-new(root) {
+  mask-image: radial-gradient(circle farthest-corner at var(--laptop-origin),
+    black calc(var(--wave-radius) - 4%), transparent var(--wave-radius));
+  animation: laptop-reveal .6s cubic-bezier(.38, .06, .35, 1) both;
+}
+@keyframes laptop-reveal {
+  to { --wave-radius: 104%; }
+}
 @media(max-width: 1180px) {
   .local-time { font-size: .84rem; }
   .socials { gap: 0; }
@@ -286,7 +299,8 @@ button:disabled { cursor: default; }
   .title-line { animation: typeset .48s var(--ease-paper) backwards; }
   .title-line + .title-line { animation-delay: .07s; }
   .period { animation: downbeat .4s .23s backwards; }
-  .art img { animation: ink-in .43s cubic-bezier(.22,1.5,.5,1); }
+  .art { animation: ink-in .43s cubic-bezier(.22,1.5,.5,1); }
+  html:not([data-theme-shift]) .art img { transition: opacity .3s ease, visibility .3s; }
   .swash { animation: swipe .48s .4s var(--ease-paper) backwards; }
   .hello svg { animation: ink-in .32s .16s backwards; }
   .art-note path { stroke-dasharray: 1; animation: trace .58s .34s backwards; }

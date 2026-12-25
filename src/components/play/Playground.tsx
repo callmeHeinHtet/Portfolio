@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { FiEdit2, FiX } from 'react-icons/fi'
 import { TbArrowBarToDown } from 'react-icons/tb'
@@ -22,13 +23,42 @@ const tools = [
 
 type Mode = typeof tools[number][0] | 'off'
 type Toys = ReturnType<typeof import('./toys').createToys>
+type Transition = { ready: Promise<void>; finished: Promise<void> }
+
+let currentShift: Transition | undefined
+
+function shiftTheme(update: () => void) {
+  const page = document as Document & { startViewTransition?: (change: () => void) => Transition }
+  if (!page.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    update()
+    return
+  }
+
+  const root = page.documentElement
+  const laptop = page.querySelector('.laptop-target')?.getBoundingClientRect()
+  const visible = laptop && laptop.top >= 0 && laptop.top <= innerHeight
+  root.dataset.themeShift = visible ? 'laptop' : 'fade'
+  if (visible) {
+    root.style.setProperty('--laptop-origin', `${100 * laptop.left / root.clientWidth}% ${100 * laptop.top / innerHeight}%`)
+  }
+  const shift = page.startViewTransition(() => flushSync(update))
+  currentShift = shift
+  // Escape can interrupt a pending snapshot. Its update still runs.
+  shift.ready.catch(() => {})
+  shift.finished.finally(() => {
+    if (currentShift !== shift) return
+    currentShift = undefined
+    delete root.dataset.themeShift
+    root.style.removeProperty('--laptop-origin')
+  })
+}
 
 export default function Playground({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('off')
   const [buddy, setBuddy] = useState<'home' | 'roaming' | 'returning'>('home')
   const awake = buddy !== 'home'
   const returning = buddy === 'returning'
-  const land = useCallback(() => setBuddy('home'), [])
+  const land = useCallback(() => shiftTheme(() => setBuddy('home')), [])
   const [message, setMessage] = useState('')
   const [burst, setBurst] = useState<'stars' | 'flowers' | null>(null)
   const [arcade, setArcade] = useState(false)
@@ -45,9 +75,13 @@ export default function Playground({ children }: { children: ReactNode }) {
     }, 3200)
   }, [])
 
-  useEffect(() => () => {
-    window.clearTimeout(messageTimer.current)
-    toys.current?.destroy()
+  useEffect(() => {
+    // Load the pixel face before the first reveal, while the sketch is still up.
+    document.fonts.load('1em "Jersey 10"').catch(() => {})
+    return () => {
+      window.clearTimeout(messageTimer.current)
+      toys.current?.destroy()
+    }
   }, [])
 
   // Passive browsing, drawing and the sprite never need the rigid-body engine.
@@ -83,8 +117,8 @@ export default function Playground({ children }: { children: ReactNode }) {
 
   function play() {
     if (returning) return
-    setBuddy('roaming')
     if (buddy === 'roaming') window.dispatchEvent(new Event('playground:summon'))
+    else shiftTheme(() => setBuddy('roaming'))
   }
 
   function recall() {
@@ -128,7 +162,8 @@ export default function Playground({ children }: { children: ReactNode }) {
       const target = event.target
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) return
       if (event.key === 'Escape') {
-        finish(false)
+        if (buddy === 'home' && !currentShift) finish(false)
+        else shiftTheme(() => finish(false))
       } else if (buddy === 'roaming' && event.code === 'Space' && !(target instanceof Element && target.closest('button,a'))) {
         event.preventDefault()
         jump()

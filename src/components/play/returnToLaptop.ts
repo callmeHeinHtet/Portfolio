@@ -7,9 +7,8 @@ export function returnToLaptop(
   node: HTMLButtonElement, sprite: CanvasRenderingContext2D, trail: HTMLCanvasElement, land: () => void,
 ) {
   const target = document.querySelector<HTMLElement>('.laptop-target')
-  const art = target?.parentElement
   const c = trail.getContext('2d')
-  if (!target || !art || !c) return land()
+  if (!target || !c) return land()
 
   // The physics coordinates are the feet. Scale the sprite around its hoodie instead.
   const start = node.getBoundingClientRect()
@@ -18,7 +17,7 @@ export function returnToLaptop(
   const goal = target.getBoundingClientRect()
   const facing = goal.left > x0 ? 1 : -1
   const distance = Math.hypot(goal.left - x0, goal.top - y0)
-  const duration = clamp(635 + distance * .28, 695, 960)
+  const duration = goal.top < 0 || goal.top > innerHeight ? 300 : clamp(495 + distance * .28, 545, 780)
   const top = (document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 36
   const above = Math.max(0, Math.min(y0, goal.top) - top)
   const below = Math.max(0, innerHeight - Math.max(y0, goal.top) - 36)
@@ -34,7 +33,6 @@ export function returnToLaptop(
     const { left: x, top: y } = target.getBoundingClientRect()
     const elapsed = time - began
     const t = clamp(elapsed / duration, 0, 1)
-    const merge = clamp((elapsed - duration) / 285, 0, 1)
     const width = Math.ceil(trail.clientWidth / 2)
     const height = Math.ceil(trail.clientHeight / 2)
     if (trail.width !== width || trail.height !== height) {
@@ -44,6 +42,7 @@ export function returnToLaptop(
     c.clearRect(0, 0, width, height)
     c.save()
     c.scale(.5, .5)
+    c.globalAlpha = 1 - t ** 8
     const arc = (p: number) => ({
       x: x0 + (x - x0) * p * p - facing * windup * Math.sin(2 * Math.PI * p),
       y: y0 + (y - y0) * p * p - lift * Math.sin(Math.PI * p),
@@ -66,8 +65,8 @@ export function returnToLaptop(
 
     c.translate(x, y)
     const open = Math.min(1, t * 4)
-    const radius = 29 * open * (1 - t ** 6) + 84 * merge
-    c.globalAlpha = open * (1 - merge)
+    const radius = 29 * open * (1 - t ** 6)
+    c.globalAlpha *= open
     c.lineWidth = 4
     for (let i = 0; i < 3; i++) {
       const angle = t * 7 + i * Math.PI * 2 / 3
@@ -84,14 +83,10 @@ export function returnToLaptop(
       c.fillRect(Math.cos(angle) * r, Math.sin(angle) * r, size, size)
     }
     c.restore()
-    if (merge > 0) art.style.setProperty('--merge', String(1 - (1 - merge) ** 2))
-    if (merge === 1) land()
+    if (t === 1) land()
     else frame = requestAnimationFrame(paint)
   }
 
   frame = requestAnimationFrame(paint)
-  return () => {
-    cancelAnimationFrame(frame)
-    art.style.removeProperty('--merge')
-  }
+  return () => cancelAnimationFrame(frame)
 }
