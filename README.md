@@ -1,6 +1,23 @@
-# Hein Htet Soe — Portfolio
+# Hein Htet Soe · Interactive portfolio
 
-A Next.js 14 and TypeScript portfolio. Press **Play with Hein** to release a pixel character onto the page. Tap him to jump or drag and throw him. With the character focused, use the arrow keys to steer and jump.
+[Open the portfolio](https://heinhtetsoe.cc) · [Try Room 204](https://heinhtetsoe.cc/#projects) · [Play Beat Deck](https://heinhtetsoe.cc/beat-deck) · [Take a restaurant order](https://heinhtetsoe.cc/restroflow)
+
+I built this site with Next.js and TypeScript so you can try the interactions behind my projects. Change the price of a hotel night, retry a meal charge after a lost reply, or draw a line for a pixel character to walk on.
+
+[![Aung Naing Thu Hotel with its interactive three-night sample bill](./docs/work.png)](https://heinhtetsoe.cc/#projects)
+
+## Inside the code
+
+| Interaction | How it works |
+| --- | --- |
+| [Room 204](./src/components/Room204.tsx) | The hotel and POS share one sample bill in React context. A retry uses the same order ID. [See the standalone billing model and tests](https://github.com/callmeHeinHtet/room-204). |
+| [Mini Hein](./src/components/play/buddyMotion.ts) | The character can stand on a heading, fall onto a hand-drawn line and slide down a ramp. [Physics tests](./tools/buddy.test.mjs) cover throws and collisions. |
+| [Gravity](./src/components/play/Playground.tsx) | The page loads the rigid-body engine only when someone turns gravity on. |
+| [Beat Deck](./src/app/beat-deck/audio.ts) | Web Audio schedules drum hits independently of the visual playhead. |
+
+## Explore the page
+
+Press **Play with Hein** to release a pixel character onto the page. Tap him to jump or drag and throw him. With the character focused, use the arrow keys to steer and jump.
 
 Play switches the page to pixel mode and brings up three controls. Use Draw to build a bridge for Hein or Gravity to drop and throw letters, artwork and project cards. Tap the active tool again to stop it. Done clears the page effects and returns Hein to the laptop. Escape also resets the project previews. The contact form keeps its contents.
 
@@ -9,6 +26,8 @@ The hotel and RestroFlow project cards and case studies share a sample Room 204 
 An element marked `data-toy` can be moved, and `data-platform` makes its upper edge walkable. Mark nested controls with `data-play-control` to keep them interactive. Strokes and collisions use document coordinates. The physics tests run with `node --test tools/buddy.test.mjs` on Node 24.
 
 ## Local development
+
+Use Node.js 24 and npm. [GitHub Actions](./.github/workflows/checks.yml) also runs the character tests, lint and production build on a clean install.
 
 ```sh
 npm ci
