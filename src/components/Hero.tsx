@@ -93,7 +93,7 @@ type Props = {
 
 export default function Hero({ awake, returning, playing, play, recall }: Props) {
   return (
-    <section id="home" className={awake ? 'hero roaming' : 'hero'} aria-label="Introduction">
+    <section id="home" className="hero" aria-label="Introduction">
       <div className="wrap hero-inner">
         <div className="hero-stage">
           <div className="hero-copy">
@@ -106,12 +106,12 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
               </span>{' '}
               <KineticTitle playing={playing} />
             </h1>
-            <p className="intro">I build web and mobile apps, from hotel booking systems to AI tools that split the dinner bill.</p>
+            <p className="intro">I build web and mobile apps, from a 47-room hotel’s booking system to an AI bill splitter.</p>
             <div className="hero-actions">
-              <button type="button" className="pill primary" onClick={play}>
+              <a className="pill primary work-link" href="#projects">See my work <FiArrowDown aria-hidden /></a>
+              <button type="button" className="play-link" onClick={play}>
                 <TbDeviceGamepad2 aria-hidden /> {awake ? 'Call Hein here' : 'Play with Hein'}
               </button>
-              <a className="work-link" href="#projects">See my work <FiArrowDown aria-hidden /></a>
             </div>
           </div>
           <button className="cartridge" data-play-control="" type="button" aria-label="Play the hidden cartridge"

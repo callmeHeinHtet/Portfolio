@@ -35,7 +35,7 @@
   width: clamp(136px, 35cqw, 210px);
   height: max-content;
   right: 8%;
-  bottom: -2%;
+  bottom: clamp(68px, 17cqw, 96px);
   cursor: grab;
   touch-action: none;
   pointer-events: auto;

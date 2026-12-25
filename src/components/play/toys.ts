@@ -318,6 +318,8 @@ export function createToys() {
   window.addEventListener('blur', () => { release(); erasing = undefined }, options)
   const observer = new ResizeObserver(refresh)
   observer.observe(document.documentElement)
+  // Switching the pixel font can move the letters without resizing the page.
+  document.querySelectorAll('.title-line').forEach(line => observer.observe(line))
   // Filter changes can replace a card without changing the overall page height.
   const changes = new MutationObserver(records => {
     const changed = records.some(record => [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)]

@@ -55,8 +55,8 @@ export default function About({ projects }: { projects: Project[] }) {
       <div className={`wrap ${styles.profile}`}>
         <div className={styles.intro}>
           <h2 id="about-title" className="section-title" data-toy="title" data-platform="">
-            About <span>me<svg viewBox="0 0 132 92" fill="none" aria-hidden>
-              <path d="M112 12C72-4 3 18 5 56s91 40 116 2C144 23 101 3 61 11" />
+            About <span>me<svg className="ink-trace" viewBox="0 0 132 92" fill="none" aria-hidden>
+              <path pathLength="1" d="M112 12C72-4 3 18 5 56s91 40 116 2C144 23 101 3 61 11" />
             </svg></span>
           </h2>
           <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer in Bangkok. I design, build and deploy web and mobile apps.</p>

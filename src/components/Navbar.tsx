@@ -26,17 +26,25 @@ function Signature() {
 
 export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () => void }) {
   const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState('')
   const toggle = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const el = header.current!
+    const chapters = Array.from(document.querySelectorAll<HTMLElement>('main > section, #contact')).reverse()
     function onScroll() {
+      const section = chapters.find(item => item.getBoundingClientRect().top <= window.innerHeight * .36)
       el.classList.toggle('scrolled', window.scrollY > 8)
+      setCurrent(section ? '#' + section.id : '')
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   useEffect(() => {
@@ -66,7 +74,7 @@ export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () 
         <a href="#home" className="wordmark" aria-label="Hein Htet Soe, home" onClick={() => { setOpen(false); onLogo() }}>
           <Signature />
         </a>
-        <a className="pill talk" href="#contact" onClick={() => setOpen(false)}>
+        <a className="pill talk" href="#contact" aria-current={current === '#contact' ? 'location' : undefined} onClick={() => setOpen(false)}>
           <FiMail aria-hidden /> Contact
         </a>
         <button ref={toggle} type="button" className="menu-toggle" aria-controls="main-nav"
@@ -79,6 +87,7 @@ export default function Navbar({ play, onLogo }: { play: () => void; onLogo: () 
             const pdf = href.endsWith('.pdf')
             return (
               <a key={href} href={href} onClick={() => setOpen(false)}
+                aria-current={current === href ? 'location' : undefined}
                 target={pdf ? '_blank' : undefined} rel={pdf ? 'noopener noreferrer' : undefined}>
                 {label}{pdf && <FiArrowUpRight aria-hidden />}
               </a>

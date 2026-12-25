@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" preserveAspectRatio="none" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    /* The two controls leave a narrower gap on compact cards. */
+    @media (max-width: 425px) { #bottom-key { transform: translate(438px,476px) rotate(174deg) scale(.78); } }
+    @media (max-width: 360px) { #bottom-key { display: none; } }
+  </style>
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+
+    <!-- Brass bit, engraved shank and collars. The bow is drawn separately. -->
+    <g id="stem" stroke-width="2.5">
+      <path fill="#edc575" fill-opacity=".42" d="M21-6 28-6Q31-14 36-7L40-7Q45-12 48-5L122-6Q124-12 129-7L144-7Q150-7 147 6L142 7 142 22 132 22 131 15 125 15 125 22 113 22 113 6 48 6Q44 13 40 7L35 7Q30 14 28 6L21 6Z"/>
+      <path d="M29-6 29 5M36-6 35 7M41-6 41 6M47-5 47 5M123-5 123 5M130-6 130 6M112 6 142 6M51 2 118 1" stroke-width="1.8"/>
+      <path d="M52-2 90-3M99-3h14M115 12l5-5m-5 10 10-10m-8 14 6-6m5-3 6-5m-2 8 8-8m-6 12 6-6m-2 7 2-2" stroke-width="1.4"/>
+    </g>
+    <g id="clover" stroke-width="2.7">
+      <use href="#stem"/>
+      <path fill="#fff3d6" d="M23-6C30-27 5-38-5-24-18-27-31-18-26-5-37 3-31 22-15 20-5 38 24 29 22 6L26 0Z"/>
+      <path d="M15-5C24-20 6-31-3-16-14-24-25-13-18-3-32 7-19 20-10 12-6 28 15 25 14 7L19 0Z" stroke-width="2.2"/>
+      <path d="M-11 2Q-4 0-3-9-2-1 6 0-2 1-2 10-4 3-11 2Z" fill="#d49e37" stroke-width="1.5"/>
+      <path d="M-22-10l2-5M-28 5l3-4m-2 10 4-5m0 9 4-4m3 5 2-2m4 6 2-2m2 6 2-3m3 5 3-3m5 2 4-4m9-11-2 5" stroke-width="1.4"/>
+    </g>
+    <g id="round" stroke-width="2.6">
+      <use href="#stem"/>
+      <path d="M23-6C17-36-26-34-28-4-31 30 16 34 23 6"/>
+      <path d="M12-3C9-20-17-18-17-1-17 18 16 19 12-3ZM-25-6C-28-25 8-38 20-8M-22 8Q-12 25 6 19" stroke-width="1.9"/>
+      <path d="M-25 2l5-5m-4 11 5-6m-3 10 5-5m-1 10 5-6m0 9 4-6m2 9 4-7m2 7 4-7m3 5 5-8m2 3 3-7" stroke-width="1.6"/>
+    </g>
+    <path id="star" d="M0-14Q1-2 11 0 1 1 0 14-1 1-11 0-1-1 0-14Z" fill="#d1a04a" stroke="#ba842e" stroke-width="1.3"/>
+  </defs>
+
+  <path d="M10 36Q10 11 36 11H684Q710 11 710 36V494Q710 519 684 519H36Q10 519 10 494Z" stroke="#c29346" stroke-width="1.3" opacity=".48"/>
+  <g stroke="#b77b1c">
+    <use href="#clover" transform="translate(57 40) rotate(-8) scale(.83)"/>
+    <use href="#round" transform="translate(687 122) rotate(90) scale(.77)"/>
+    <use id="bottom-key" href="#clover" transform="translate(425 478) rotate(174) scale(.88)"/>
+    <path d="M28 148q-1 45 1 64m1 40q2 44-1 115M699 308q-3 31-2 63" stroke-width="1.5" opacity=".58"/>
+  </g>
+  <use href="#star" x="29" y="232"/>
+  <use href="#star" transform="translate(222 38) rotate(9) scale(.82)"/>
+  <use href="#star" transform="translate(239 28) scale(.43)"/>
+  <use href="#star" transform="translate(685 405) rotate(-10)"/>
+  <use href="#star" transform="translate(700 385) scale(.49)"/>
+  <rect width="720" height="530" filter="url(#grain)" opacity=".14" style="mix-blend-mode:multiply"/>
+</svg>

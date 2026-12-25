@@ -19,7 +19,7 @@ The contact form uses the Node runtime and Gmail SMTP. Set `GMAIL_USER` and `GMA
 
 ## Interactive projects
 
-- **Gallery** previews include a room key, a restaurant receipt, a Beat Deck loop, a library stamp, a hotel pass and a bill with transferable coins. Open the case studies with the separate plus buttons.
+- **Gallery** previews include a room key, a restaurant receipt, a Beat Deck loop, a library stamp, a hotel pass and a bill with transferable coins. Use the arrows to browse the hotel and restaurant screens. Opening a case study keeps the selected screen. Each project has a labeled case study or app preview button.
 - **Rooftop Rush** opens as a hidden game. Type `ROOF` outside a form, find the cat in About or move the portrait to reveal the cartridge. Tap or press Space to jump, jump again in midair and press Escape to pause. Only the high score is saved in local storage.
 - **Beat Deck** at `/beat-deck` schedules six synthesized instruments on the Web Audio clock and renders a single loop to a WAV file.
 - **RestroFlow** at `/restroflow` shares its receipt design with the gallery cover. Use the illustrated dishes or the quantity buttons to edit a sample order, then follow it through kitchen service and hotel checkout. The demo runs locally in the browser. Only the staff sign-in link leads to the separate restaurant system.
@@ -34,6 +34,6 @@ The earlier demo components remain in source for reuse. The homepage no longer l
 
 ## Work and assets
 
-Edit `src/data/projects.ts` to change projects, categories, case studies and optional screenshot galleries. Put optimized images in `public/images`. Use `aspect: 'desktop'` for desktop frames or `aspect: 'artwork'` for a full-bleed cover. The default preview is a phone. Only use public or seeded data for screenshots.
+Edit `src/data/projects.ts` to change projects, categories, case studies and optional screenshot galleries. The `featured` field promotes a project to a wide row with engineering highlights. Put optimized images in `public/images`. Use `aspect: 'desktop'` for desktop frames or `aspect: 'artwork'` for a full-bleed cover. The default preview is a phone. Only use public or seeded data for screenshots.
 
 The résumé is served from `public/resume.pdf`. Fonts are served locally through Fontsource.

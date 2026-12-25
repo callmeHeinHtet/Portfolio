@@ -41,6 +41,10 @@
 .tools button[aria-pressed=true] { color: white; background: var(--ink); }
 .tools .hide { padding-inline: .5rem; }
 .launcher { min-height: 46px; padding-inline: 17px; }
+@media(prefers-reduced-motion: no-preference) {
+  .launcher, .tools { animation: unpack .32s cubic-bezier(.25,.85,.25,1.2); }
+}
+@keyframes unpack { from { translate: 0 10px; scale: .92; opacity: .45; } }
 .hint {
   position: absolute;
   left: 50%;
@@ -105,6 +109,7 @@
   .tools button span { display: none; }
   .tools .call, .tools button[aria-pressed=true] { border-radius: 50%; }
 }
+:global(.pixel-mode) .dock :is(.tools, button, .hint) { border-radius: 0; }
 @media(prefers-reduced-motion:reduce) {
   .burst span { display: none; }
 }

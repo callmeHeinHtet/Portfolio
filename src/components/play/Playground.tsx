@@ -84,6 +84,7 @@ export default function Playground({ children }: { children: ReactNode }) {
     lines.current = []
     setMode('off')
     setEditing(false)
+    setDock('auto')
     setInkKey(n => n + 1)
     setBuddy('home')
     setMessage('')
@@ -109,6 +110,7 @@ export default function Playground({ children }: { children: ReactNode }) {
 
   function recall() {
     setMessage('')
+    if (mode === 'off') setDock('auto')
     setBuddy('returning')
   }
 
@@ -178,7 +180,7 @@ export default function Playground({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="portfolio" data-editing={editing || undefined}>
+    <div className={awake ? 'portfolio pixel-mode' : 'portfolio'} data-editing={editing || undefined}>
       <a className="skip-link" href="#projects">Skip to work</a>
       <Navbar play={play} onLogo={tapLogo} />
       <main>

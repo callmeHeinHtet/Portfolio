@@ -17,11 +17,16 @@ export interface ProjectShot {
 export interface Project {
   title: string;
   description: string;
+  featured?: {
+    theme: 'hotel' | 'restaurant';
+    label: string;
+    highlights: string[];
+  };
   longDescription: string;
   image: ProjectImage;
   tags: string[];
   technologies: string[];
-  features: string[];
+  features: { title: string; detail: string }[];
   link: string;
   demo?: string;
   /** Primary action for projects that can be tried directly in this portfolio. */
@@ -49,9 +54,17 @@ export const projects: Project[] = [
   {
     title: 'Aung Naing Thu Hotel',
     description:
-      'Bookings, nightly rates and billing for a 47-room hotel in Pyapon, Myanmar.',
+      'I built the booking site and staff dashboard for a 47-room hotel in Pyapon, Myanmar.',
+    featured: {
+      theme: 'hotel',
+      label: 'Hotel management',
+      highlights: [
+        'Bills use the rate for each night, even when prices change mid-stay.',
+        'The dashboard checks for changes before reloading up to 500 bookings.',
+      ],
+    },
     longDescription:
-      'I built the public booking site, staff dashboard and billing engine for Aung Naing Thu Hotel. The tricky part was keeping each guest’s bill accurate to the kyat, even as rates change, while keeping guest records private and hosting costs low.',
+      'If a guest arrives on Friday and the rate goes up on Sunday, how much do they owe? I built the hotel’s billing system to price each night separately and show both rates on one receipt.',
     image: 'images/ANT.webp',
     tags: [
       'Production System',
@@ -71,10 +84,22 @@ export const projects: Project[] = [
       'GitHub Actions',
     ],
     features: [
-      'Migrated the production database from Neon to Supabase while the hotel kept taking bookings — same Singapore region to hold latency, row-level security on, and the old instance retained as a cold rollback behind a single env swap.',
-      'Date-effective pricing: a RoomRate history table bills every night at the rate in force on that night, so a mid-stay change never reaches a guest already booked and a raise applies only from its effective date forward. Extra-bed rates are snapshotted per booking for the same reason.',
-      'Cut database egress ~99% and kept the whole system inside a free hosting tier. The admin dashboard polls a 30-byte change-token endpoint — a hash of the newest timestamp and row count — and only pulls the full dataset when that token moves. Staff see changes within 60s and instantly on tab focus; an idle dashboard costs almost nothing.',
-      'Hardened through two self-run pentests: closed unauthenticated data-leak endpoints, an X-Forwarded-For rate-limit bypass, and guest enumeration on booking lookup. Rate-limit state moved to Upstash Redis so it survives serverless cold starts, fail-open so a cache outage can never block a booking.',
+      {
+        title: 'One price for each night',
+        detail: 'I stored the date each rate takes effect. The billing system looks up the rate for each night, even when a guest moves rooms. It groups consecutive nights at the same price on the receipt and keeps the extra bed price agreed at booking.',
+      },
+      {
+        title: 'A lighter staff dashboard',
+        detail: 'Each open dashboard used to download up to 500 bookings every minute. I replaced that download with a check of the latest update time and row count. Only a change triggers a full refresh.',
+      },
+      {
+        title: 'A database move during business hours',
+        detail: 'I migrated PostgreSQL from Neon to Supabase while the hotel continued taking bookings. I kept both databases in Singapore and retained the old instance as a fallback.',
+      },
+      {
+        title: 'Private guest records',
+        detail: 'I tightened access to guest details and moved request limits into Redis so they persist when a new server starts.',
+      },
     ],
     link: 'https://aung-naing-thu.vercel.app',
     demo: 'https://aung-naing-thu.vercel.app',
@@ -84,32 +109,48 @@ export const projects: Project[] = [
     panelBg: '#F5EFE6',
     aspect: 'desktop',
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'ROOMS', value: '47' },
-      { label: 'EGRESS', value: '-99%' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'hotel rooms', value: '47' },
+      { label: 'site languages', value: '2' },
+      { label: 'per update check', value: '≈30 B' },
     ],
-    // Public flow only. The staff admin — where most of the work is — holds real guest
-    // names, phone numbers and NRC numbers, so it is deliberately not shown.
+    // Captured on the local guest site with sample availability and no guest records.
     gallery: [
       {
-        src: 'images/ANT.webp',
+        src: 'images/ant-home.webp',
         label: 'Home',
-        caption: 'Public site — the booking front door for a 47-room hotel in Pyapon, bilingual EN/Burmese.',
+        caption: 'Guests can check availability and book in English or Burmese.',
+      },
+      {
+        src: 'images/ant-rooms.webp',
+        label: 'Rooms',
+        caption: 'Guests can compare room photos, amenities and nightly rates side by side.',
+      },
+      {
+        src: 'images/ant-dates.webp',
+        label: 'Dates',
+        caption: 'The calendar shows the full stay across two months and counts the nights.',
       },
       {
         src: 'images/ant-booking.webp',
         label: 'Booking',
-        caption: 'Four-step booking wizard. Availability is resolved server-side per date range, so what a guest is offered is what the database can actually sell.',
+        caption: 'Three guests can book a double and a single together, choosing a rate for each room.',
       },
     ],
   },
   {
     title: 'RestroFlow',
     description:
-      'A restaurant POS that lets hotel guests charge meals to their room.',
+      'I built a point-of-sale system for the restaurant next door so guests can pay for meals at hotel checkout.',
+    featured: {
+      theme: 'restaurant',
+      label: 'Restaurant POS',
+      highlights: [
+        'Waiters can take orders offline. The orders sync when Wi-Fi returns.',
+        'The hotel checks each order ID so a retry can’t charge a guest twice.',
+      ],
+    },
     longDescription:
-      'I connected a restaurant’s point of sale to the hotel next door. Guests can order a meal and pay at checkout. Waiters can take orders offline, and retrying a charge leaves a single entry on the guest’s bill.',
+      'The Wi-Fi can drop after the hotel receives a room charge but before the waiter sees confirmation. I connected RestroFlow to Aung Naing Thu Hotel so staff can retry the charge without billing the guest twice.',
     image: { cover: 'restroflow' },
     tags: [
       'Production System',
@@ -129,15 +170,30 @@ export const projects: Project[] = [
       'Vercel',
     ],
     features: [
-      'Charges post to the hotel folio idempotently. Every post carries the order\'s own identity as an externalRef; the hotel dedupes on it and answers deduped: true if it has seen it before. A double-click, a retry, or an offline replay can never bill a guest twice for the same meal. Verified against the live contract end-to-end — 17/17 assertions, including the same ref twice leaving exactly one charge row.',
-      'Settlement runs in reverse, automatically. When the hotel marks a booking checked out it calls back into the POS to flip every room charge on that booking to settled. The call is fire-and-forget on a 5s timeout, so a POS that is slow or down can never delay or fail a guest checkout — and a manual settle endpoint stays as the fallback for charges posted while the callback was unavailable.',
-      'Offline order-taking with an IndexedDB write outbox. Orders and payments taken without a connection queue locally and replay FIFO on reconnect; the operation id doubles as the idempotency key, so the create endpoint returns the existing order unchanged if that id already landed. No external sync library — the whole thing is a few hundred lines.',
-      'Each staff account has its own request limit so waiters, kitchen staff and cashiers can share the same Wi-Fi. Eight simulated waiters completed 160 order cycles without a failure in a local load test.',
-      'Role-based access keeps admin, manager, waiter and kitchen tools separate. An audit log records who changed or voided an order.',
+      {
+        title: 'Two requests, one charge',
+        detail: 'I gave each order a stable reference that the hotel checks before adding a charge. In an integration test, I sent the same reference twice and verified that the bill contained a single entry.',
+      },
+      {
+        title: 'Orders that survive a dropped connection',
+        detail: 'The browser saves offline orders and payments in IndexedDB, then sends them in order on reconnect. Reusing the original operation ID lets the server recognize an order it already received.',
+      },
+      {
+        title: 'Checkout stays independent',
+        detail: 'After checkout, the hotel tells RestroFlow which room charges to mark as paid. If the restaurant is offline, the guest can still leave and staff can settle those charges manually.',
+      },
+      {
+        title: 'A shared Wi-Fi network',
+        detail: 'I set request limits per staff account so one busy waiter can’t use the whole team’s allowance. Eight simulated waiters completed 160 order cycles without a failure in a local load test.',
+      },
+      {
+        title: 'A record of each change',
+        detail: 'Admins, managers, waiters and cooks have separate permissions. An audit log records who edited or voided each order.',
+      },
     ],
     link: 'https://restroflow-mu.vercel.app',
     demo: '/restroflow',
-    action: 'Try a sample order',
+    action: 'Try the demo',
     category: 'fullstack',
     status: 'completed',
     accent: '#C2703F',
@@ -163,10 +219,9 @@ export const projects: Project[] = [
       },
     ],
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'ROLES', value: '04' },
-      { label: 'CONTRACT', value: '17/17' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'integration checks passed', value: '17/17' },
+      { label: 'local test orders', value: '160' },
+      { label: 'staff roles', value: '4' },
     ],
   },
   {
@@ -174,15 +229,23 @@ export const projects: Project[] = [
     description:
       'A six-voice drum machine for making loops and saving them as WAV files.',
     longDescription:
-      'I built a browser drum machine that lets you edit a beat while it plays. Start with a preset or clear the pads, change the tempo and tap out a rhythm. The hard part was getting the last hit to ring into the first beat when the file loops.',
+      'I built a browser drum machine you can edit while it plays. The tricky part was exporting a loop that lets the last hit ring into the first beat.',
     image: { cover: 'beat-deck' },
     tags: ['Audio synthesis', 'Sequencer', 'WAV export'],
     technologies: ['TypeScript', 'React', 'Web Audio API', 'OfflineAudioContext'],
     features: [
-      'Oscillators, filtered noise and short volume curves generate the drum sounds in the browser.',
-      'The audio clock schedules each hit a little ahead of time. The position lights can update independently of the rhythm.',
-      'The WAV exporter renders two bars and saves the second, so the tail of the previous bar is already present at the loop boundary.',
-      'On narrow screens the grid splits into two banks of eight steps, keeping all 16 steps available without horizontal scrolling.',
+      {
+        title: 'A clean loop boundary',
+        detail: 'The WAV exporter renders two bars and saves the second. Any sound still ringing from the first bar carries over into the start of the file.',
+      },
+      {
+        title: 'Timing independent of animation',
+        detail: 'The browser generates each drum sound. The audio clock schedules hits ahead of time so a delayed animation frame doesn’t throw off the rhythm.',
+      },
+      {
+        title: 'All 16 steps on a phone',
+        detail: 'On narrow screens I split the grid into two groups of eight. The pads stay easy to tap without horizontal scrolling.',
+      },
     ],
     link: '/beat-deck',
     action: 'Make a beat',
@@ -190,10 +253,9 @@ export const projects: Project[] = [
     status: 'completed',
     aspect: 'artwork',
     metrics: [
-      { label: 'VOICES', value: '6' },
-      { label: 'STEPS', value: '16' },
-      { label: 'TEMPO', value: '60–190 BPM' },
-      { label: 'EXPORT', value: '16-bit WAV' },
+      { label: 'drum voices', value: '6' },
+      { label: 'steps per loop', value: '16' },
+      { label: 'beats per minute', value: '60–190' },
     ],
   },
   {
@@ -201,7 +263,7 @@ export const projects: Project[] = [
     description:
       'A bilingual library assistant for Rangsit University, in English and Thai.',
     longDescription:
-      'I built a four-page library site with a Gemini assistant that remembers the conversation. Switching languages clears the previous conversation. I designed the light and dark themes around the bright inks and halftone dots of a printed poster.',
+      'I built a library site for Rangsit University with a chat assistant that answers follow-up questions in Thai or English. The bright inks and halftone dots came from printed posters.',
     image: 'images/Chatbot.webp',
     tags: [
       'AI Chatbot',
@@ -221,14 +283,18 @@ export const projects: Project[] = [
       'localStorage i18n',
     ],
     features: [
-      'Risograph/comic-poster design system: cyan + pink + yellow on ink/paper',
-      'Express proxy keeps the Gemini API key server-side, never reaches the browser',
-      'Multi-turn chat memory via Gemini startChat() with 20-turn rolling history',
-      'EN/TH language switch — chat resets on language flip via CustomEvent',
-      'Neon-nighttime-poster dark mode (not a desaturated invert)',
-      'Per-IP rate limit: 30 req/min sliding window + 1500ms frontend send gate',
-      'Mobile navbar wraps to a 2-row layout — all 4 nav links stay reachable',
-      'Single Express server: same port serves /api/* and the static frontend',
+      {
+        title: 'Follow-up questions in context',
+        detail: 'Gemini uses the last 20 turns of the chat. Switching languages starts a fresh conversation so previous messages don’t steer the next reply.',
+      },
+      {
+        title: 'A private API key',
+        detail: 'An Express server serves the site and forwards questions to Gemini. It keeps the API key on the server and limits requests per IP address.',
+      },
+      {
+        title: 'Two poster palettes',
+        detail: 'The light theme pairs cyan, pink and yellow with warm paper. For the dark theme I chose neon inks that stand out against a dark background.',
+      },
     ],
     link: 'https://chatbot-omega-ecru-39.vercel.app',
     demo: 'https://chatbot-omega-ecru-39.vercel.app',
@@ -239,10 +305,9 @@ export const projects: Project[] = [
     panelBg: '#FFFAF2',
     aspect: 'desktop',
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'PAGES', value: '05' },
-      { label: 'LANGUAGES', value: 'EN/TH' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'languages', value: '2' },
+      { label: 'turns in memory', value: '20' },
+      { label: 'themes', value: '2' },
     ],
   },
   {
@@ -250,7 +315,7 @@ export const projects: Project[] = [
     description:
       'A Flutter hotel app for reservations, digital keys and room service.',
     longDescription:
-      'I designed the stay from the guest’s perspective. Pick a room, see the booking confirmation roll into place, then use your phone as the room key. The app keeps a running bill for room service and shows an itemized receipt at checkout.',
+      'I designed a Flutter app that follows a guest from booking to checkout. Guests can use a digital key, order room service and check the bill as they go.',
     image: 'images/Stay.webp',
     tags: [
       'Mobile App',
@@ -270,16 +335,18 @@ export const projects: Project[] = [
       'device_preview',
     ],
     features: [
-      'Custom brutalist design system: Archivo Black + Fraunces + JetBrains Mono',
-      'Live luxury credit card preview that updates as you type each digit',
-      'Slot-machine room-number confirmation reveal animation',
-      'Cinematic room detail with giant hero number breaking the boundary',
-      'Digital key unlock with full-screen black-flash + UNLOCKED reveal',
-      'Active stay home with running bill (room + services live total)',
-      'Room service item picker + housekeeping time slot picker',
-      'Itemized check-out screen with PAID reveal animation',
-      'Demo account auto-creates on first tap — testers skip signup',
-      'Bottom tab navigation with light/dark adaptive theming',
+      {
+        title: 'A stay you can try',
+        detail: 'The first tap creates a demo account so visitors can explore a reservation without filling out a signup form.',
+      },
+      {
+        title: 'A visible change of state',
+        detail: 'The room number rolls into place when a booking is confirmed. The key fills the screen with an unlock confirmation, making the result easy to see at a glance.',
+      },
+      {
+        title: 'A running total',
+        detail: 'Room service updates the total on the home screen. At checkout an itemized receipt separates the room charge from the extras.',
+      },
     ],
     link: 'https://hotelbooking-95a05.web.app',
     demo: 'https://hotelbooking-95a05.web.app',
@@ -289,10 +356,9 @@ export const projects: Project[] = [
     accent: '#C44A1F',
     panelBg: '#F0EBDD',
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'SCREENS', value: '12' },
-      { label: 'ANIMATIONS', value: '04' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'screens', value: '12' },
+      { label: 'themes', value: '2' },
+      { label: 'demo signup required', value: 'No' },
     ],
   },
   {
@@ -300,7 +366,7 @@ export const projects: Project[] = [
     description:
       'Snap a receipt, assign dishes and send each friend a payment link.',
     longDescription:
-      'I wanted friends to split a dinner bill without creating accounts. Gemini Vision reads the line items from a receipt photo. Tap a name, assign the dishes and share a link so each person can check their amount and choose how to pay.',
+      'I built Splitr so friends can split a dinner bill without creating accounts. Photograph the receipt, assign each dish to a name and send everyone a link to their own share.',
     image: 'images/Splitr.webp',
     tags: [
       'AI Vision',
@@ -320,14 +386,18 @@ export const projects: Project[] = [
       'Web Share API',
     ],
     features: [
-      'AI receipt parsing with multi-model Gemini fallback chain',
-      'Tap-to-assign UX — select a person, tap items to toggle',
-      'Personalized share URLs so friends only see their own amount',
-      'Bulk group-message share that works with any messenger',
-      'Optimistic UI with debounced, serialized save (no save races)',
-      'Currency-aware formatting via Intl (auto-handles JPY, MMK, EUR, USD…)',
-      'Manual paid-tracking with progress bar and history of past bills',
-      'Read-only mode for shared URLs via localStorage ownership',
+      {
+        title: 'From photo to line items',
+        detail: 'Gemini Vision reads the receipt. If a model fails, the app can try another one. Currency formatting follows the rules for each currency, including whole yen.',
+      },
+      {
+        title: 'Fast taps, ordered saves',
+        detail: 'I update the screen as soon as someone assigns a dish. The app groups quick edits and sends saves in sequence so a late response can’t overwrite the latest split.',
+      },
+      {
+        title: 'One link per friend',
+        detail: 'Each link opens a read-only view of that person’s share. The organizer can send all the links in one message and mark each payment as it comes in.',
+      },
     ],
     link: 'https://splitr-omega-hazel.vercel.app',
     demo: 'https://splitr-omega-hazel.vercel.app',
@@ -337,10 +407,9 @@ export const projects: Project[] = [
     accent: '#E0734D',
     panelBg: '#FFF2EC',
     metrics: [
-      { label: 'YEAR', value: '2026' },
-      { label: 'SIGNUP', value: 'None' },
-      { label: 'AI MODELS', value: '04' },
-      { label: 'STATUS', value: 'LIVE' },
+      { label: 'receipt models', value: '4' },
+      { label: 'shared links', value: 'Read-only' },
+      { label: 'signup required', value: 'No' },
     ],
   },
 ];

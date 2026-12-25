@@ -73,23 +73,23 @@ function Ticket() {
 function RoomKey() {
   return (
     <Keepsake label="Brass key for room 204">
-      <svg className={styles.key} viewBox="0 0 148 177" aria-hidden stroke="#422a15" strokeWidth="2.5" strokeLinejoin="round">
+      <svg className={styles.key} viewBox="0 0 148 177" aria-hidden color="#ffc75e" stroke="#241d18" strokeWidth="2.5" strokeLinejoin="round">
         <path fill="#ad762d" d="M92 49a22 22 0 1 1 16 17v24l8 7-8 7v10h14v12h-10v6h11v15H95V70Z"/>
-        <path fill="#ffce56" d="M92 62a21 21 0 1 1 14 0v26l6 6-6 6v11h14v11h-11v6h11v14H92Z"/>
-        <circle cx="99" cy="40" r="8" fill="#fff9e2"/>
+        <path fill="currentColor" d="M92 62a21 21 0 1 1 14 0v26l6 6-6 6v11h14v11h-11v6h11v14H92Z"/>
+        <circle cx="99" cy="40" r="8" fill="#fff9ee"/>
         <path d="M97 72v65" stroke="#b57820" strokeLinecap="round" />
         <g transform="rotate(19 57 50)">
-          <path fill="#ffc75d" d="M48 28h18l23 47v48l-24 46H47l-23-46V75Z" />
-          <path fill="#11594d" d="M51 32h12l22 44v46l-22 42H50l-22-42V76Z"/>
-          <circle cx="57" cy="49" r="4" fill="#ffca64" stroke="none" />
-          <g fill="#ffe1a0" fontFamily="Georgia,serif" stroke="none" textAnchor="middle">
-            <text x="57" y="89" fontSize="11">ROOM</text>
+          <path fill="currentColor" d="M48 28h18l23 47v48l-24 46H47l-23-46V75Z" />
+          <path fill="#151311" d="M51 32h12l22 44v46l-22 42H50l-22-42V76Z"/>
+          <circle cx="57" cy="49" r="4" fill="currentColor" stroke="none" />
+          <g fill="currentColor" fontFamily="Georgia,serif" stroke="none" textAnchor="middle">
+            <text x="57" y="89" fontSize="11" fill="#fff9ee">ROOM</text>
             <text x="57" y="113" fontSize="26" fontWeight="bold">204</text>
-            <path d="m57 124 3 6 5 2-5 2-3 7-3-7-5-2 5-2Z"/>
+            <path fill="#ff534a" d="m57 124 3 6 5 2-5 2-3 7-3-7-5-2 5-2Z"/>
           </g>
         </g>
         <path d="M55 48C23 0 106-14 99 40" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <path d="M55 48C23 0 106-14 99 40" stroke="#ffde75" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <path d="M55 48C23 0 106-14 99 40" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" />
       </svg>
     </Keepsake>
   )
