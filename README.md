@@ -57,4 +57,6 @@ The earlier demo components remain in source for reuse. The homepage no longer l
 
 Edit `src/data/projects.ts` to change projects, categories, case studies and optional screenshot galleries. The `featured` field promotes a project to a wide row with engineering highlights. Put optimized images in `public/images`. Use `aspect: 'desktop'` for desktop frames or `aspect: 'artwork'` for a full-bleed cover. The default preview is a phone. Only use public or seeded data for screenshots.
 
+To add a skill badge, save its image in `public/images` and put its short name, official title, image path and public award URL at the top of [the badge list](./src/data/badges.ts). About shows the first two badges. With three or more, **View all** opens the full collection.
+
 The résumé is served from `public/resume.pdf`. Fonts are served locally through Fontsource.

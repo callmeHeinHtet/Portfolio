@@ -1,14 +1,66 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
-import { FiArrowUpRight, FiDownload, FiPlus } from 'react-icons/fi'
+import { useEffect, useRef, useState } from 'react'
+import { FiArrowRight, FiArrowUpRight, FiDownload, FiPlus, FiX } from 'react-icons/fi'
+import { badges, googleSkillsProfile } from '@/data/badges'
 import type { Project } from '@/data/projects'
 import { ProjectVisual } from './CaseStudyModal'
 import { StudyLink } from './CaseStudies'
 import HiddenCat from './play/HiddenCat'
 import Flower from './Flower'
+import modal from './CaseStudyModal.module.css'
 import styles from './Profile.module.css'
+
+function SkillBadges() {
+  const [showAll, setShowAll] = useState(false)
+  const gallery = useRef<HTMLDialogElement>(null)
+  const preview = badges.slice(0, 2)
+  useEffect(() => {
+    if (showAll) gallery.current?.showModal()
+  }, [showAll])
+
+  const profile = (
+    <a href={googleSkillsProfile} target="_blank" rel="noopener noreferrer">
+      Google Skills <FiArrowUpRight aria-hidden />
+    </a>
+  )
+
+  function badgeLink({ name, title, image, url }: typeof badges[number]) {
+    return (
+      <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Verify ${title}`}>
+        <Image src={image} alt="" width={1000} height={666} unoptimized />
+        {name} <FiArrowUpRight aria-hidden />
+      </a>
+    )
+  }
+
+  return (
+    <section id="badges" className={styles.badges} aria-labelledby="badges-title">
+      <div className={styles.badgeHeading}>
+        <h3 id="badges-title">Skill badges</h3>
+        {badges.length > preview.length ? (
+          <button type="button" aria-haspopup="dialog" onClick={() => setShowAll(true)}>
+            View all {badges.length} <FiArrowRight aria-hidden />
+          </button>
+        ) : profile}
+      </div>
+      <div className={styles.badgeGrid} data-platform="">{preview.map(badgeLink)}</div>
+      {showAll && (
+        <dialog ref={gallery} className={modal.dialog} aria-labelledby="all-badges-title" onClose={() => setShowAll(false)}
+          onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+          <div className={modal.bar}>
+            <h2 id="all-badges-title">Skill badges</h2>
+            {profile}
+            <button type="button" className={modal.close} aria-label="Close badges"
+              onClick={() => gallery.current?.close()}><FiX aria-hidden /></button>
+          </div>
+          <div className={`${styles.badgeGrid} ${modal.detail}`}>{badges.map(badgeLink)}</div>
+        </dialog>
+      )}
+    </section>
+  )
+}
 
 const services = [
   {
@@ -118,6 +170,8 @@ export default function About({ projects }: { projects: Project[] }) {
             <a href="https://www.testdome.com/certificates/66c7baf2df5441a7b5fddd4e9aa33411" target="_blank" rel="noopener noreferrer">Certificate <FiArrowUpRight /></a>
           </div>
         </section>
+
+        <SkillBadges />
       </div>
     </section>
   )
