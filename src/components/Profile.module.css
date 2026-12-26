@@ -6,8 +6,7 @@
   display: grid;
   grid-template-columns: .88fr 1.12fr;
   column-gap: 8%;
-  grid-template-areas: 'photo intro' 'photo skills' 'badges skills';
-  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'photo intro' 'photo skills';
   align-items: start;
 }
 .intro { grid-area: intro; }
@@ -30,7 +29,7 @@
   fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
 }
 .skills { grid-area: skills; scroll-margin-top: 1rem; }
-.skills h3, .badgeHeading h3 {
+.skills h3 {
   width: fit-content; margin: .2em 0 .5em;
   font: 780 clamp(1.75rem, 2.55vw, 2.5rem)/1.1 var(--display); letter-spacing: -.035em;
   background: linear-gradient(-2deg, transparent 12%, var(--yellow) 13% 35%, transparent 36%);
@@ -67,37 +66,9 @@
 .details a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .credentials { display: flex; align-items: center; gap: clamp(18px, 2vw, 32px); margin-top: 2rem; }
 
-.badges { grid-area: badges; width: min(100%, 500px); margin: 1.25rem auto 0; }
-.badgeHeading {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  margin-bottom: 1.2rem; gap: .5rem;
-}
-.badgeHeading h3 { margin: 0; }
-.badgeHeading :is(a, button) {
-  display: inline-flex; align-items: center; gap: .35em;
-  min-height: 44px; font-weight: 720; font-size: clamp(.9rem, 1.1vw, 1.1rem);
-}
-.badgeHeading :is(a, button):hover { color: var(--blue); }
-.badgeGrid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 186px), 1fr));
-  gap: 1.5rem; justify-items: center;
-}
-.badgeGrid a {
-  max-width: 260px;
-  text-align: center; color: var(--blue); font: 700 clamp(1.35rem, 2vw, 1.8rem)/1.2 var(--hand);
-  transform: rotate(-2deg);
-}
-.badgeGrid a:nth-child(even) { transform: rotate(2deg); }
-.badgeGrid a:is(:hover, :focus-visible) { transform: translateY(-5px); }
-.badgeGrid img { border: 2px solid var(--ink); border-radius: 6px; box-shadow: 3px 4px var(--ink); margin-bottom: .5em; }
-.badgeGrid svg { display: inline; vertical-align: middle; width: .8em; }
-@media (prefers-reduced-motion: no-preference) {
-  .badgeGrid a { transition: transform .22s var(--ease-paper); }
-}
-
 .stack {
-  position: relative; isolation: isolate; grid-area: photo; width: min(83%, 385px);
-  margin: clamp(64px, 5vw, 80px) auto 48px;
+  position: relative; isolation: isolate; grid-area: photo; width: min(83%, 420px);
+  margin: clamp(64px, 6.7vw, 100px) auto 48px;
 }
 .stack::before, .stack::after, .photo, .sample {
   background: white; border: 2px solid var(--ink); border-radius: 5px; box-shadow: 4px 5px var(--ink);
@@ -152,12 +123,6 @@
   from { rotate: var(--tilt, 11deg); translate: 0 8%; }
   to { rotate: 0deg; translate: 0 0; }
 }
-@media (min-width: 840px) {
-  .badges > .badgeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-}
-@media (min-width: 761px) and (max-width: 839px) {
-  .badges > .badgeGrid a { max-width: 180px; }
-}
 @media (max-width: 960px) {
   .profile { column-gap: 6%; }
   .credentials { font-size: .9rem; }
@@ -165,13 +130,12 @@
   .sample { width: 93%; }
 }
 @media (max-width: 760px) {
-  .profile { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: 'intro' 'photo' 'skills' 'badges'; }
+  .profile { grid-template-columns: 1fr; grid-template-areas: 'intro' 'photo' 'skills'; }
   .intro h2 { font-size: clamp(3.4rem, 12vw, 4.5rem); }
   .intro p { font-size: 1.12rem; margin-block: 1.2em 0; }
   .intro p + p { margin: .8em 0 0; }
   .stack { width: min(62%, 274px); margin-block: 58px 64px; }
   .credentials { flex-wrap: wrap; margin-top: 1.6rem; }
-  .badges { margin-top: 2.5rem; }
   .sample { right: -16%; }
 }
 @media (max-width: 375px) {
