@@ -13,6 +13,24 @@ export interface Badge {
 // Keep the newest awards first. The showcase uses the first five.
 export const badges: Badge[] = [
   {
+    name: 'Hosting',
+    title: 'Build a Website on Google Cloud',
+    description: 'I deployed a sample storefront on Google Kubernetes Engine with separate services for orders and products.',
+    earned: '2026-12-27',
+    image: '/images/google-hosting.png',
+    sticker: '/images/hosting-sticker.svg',
+    url: `${googleSkillsProfile}/badges/30624051`,
+  },
+  {
+    name: 'Cloud SQL',
+    title: 'Create and Manage Cloud SQL for PostgreSQL Instances',
+    description: 'I practiced migrating a PostgreSQL database to Cloud SQL and restoring it to a specific point in time.',
+    earned: '2026-12-27',
+    image: '/images/google-cloud-sql.png',
+    sticker: '/images/cloud-sql-sticker.svg',
+    url: `${googleSkillsProfile}/badges/30623683`,
+  },
+  {
     name: 'Cloud Run',
     title: 'Develop Serverless Applications on Cloud Run',
     description: 'I deployed a public frontend on Cloud Run and gave its service account access to a private billing API.',
