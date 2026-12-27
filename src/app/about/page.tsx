@@ -6,7 +6,7 @@ import { ProfileData } from '@/components/StructuredData'
 import { badges, googleSkillsProfile } from '@/data/badges'
 import { githubUrl, himalayasUrl, linkedinUrl } from '@/data/contact'
 import { studyPath } from '@/data/projects'
-import { pageMetadata } from '@/lib/site'
+import { pageMetadata, portrait, siteName } from '@/lib/site'
 import styles from './page.module.css'
 
 export const metadata = pageMetadata(
@@ -42,8 +42,7 @@ export default function AboutPage() {
             </div>
           </div>
           <figure className={styles.photo}>
-            <Image src="/images/profile.webp" alt="Hein Htet Soe" width={800} height={1071}
-              priority sizes="(max-width: 760px) 65vw, 360px" />
+            <Image {...portrait} alt={siteName} unoptimized priority />
             <figcaption><FiMapPin aria-hidden /> Bangkok, Thailand</figcaption>
             <Flower className={styles.flower} />
           </figure>

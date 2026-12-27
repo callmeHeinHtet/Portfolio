@@ -1,7 +1,7 @@
 import { googleSkillsProfile } from '@/data/badges'
 import { githubUrl, himalayasUrl, linkedinUrl } from '@/data/contact'
 import { studyPath, type Project } from '@/data/projects'
-import { siteName, siteUrl } from '@/lib/site'
+import { portraitUrl, siteName, siteUrl } from '@/lib/site'
 
 export const bio = 'Hein Htet Soe is a full-stack developer in Bangkok, Thailand. He built the booking system for Aung Naing Thu Hotel and the RestroFlow restaurant POS in Myanmar.'
 
@@ -12,7 +12,7 @@ const person = {
   url: siteUrl + '/about',
   jobTitle: 'Full-stack Developer',
   description: bio,
-  image: siteUrl + '/images/profile.webp',
+  image: portraitUrl,
   homeLocation: { '@type': 'City', name: 'Bangkok', containedInPlace: { '@type': 'Country', name: 'Thailand' } },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Rangsit University' },
   sameAs: [githubUrl, linkedinUrl, googleSkillsProfile, himalayasUrl],
@@ -27,7 +27,10 @@ export function ProfileData({ path = '/' }: { path?: '/' | '/about' }) {
   return <JsonLd data={{
     '@graph': [
       { '@type': 'WebSite', name: siteName, url: siteUrl, author: { '@id': person['@id'] } },
-      { '@type': 'ProfilePage', name: siteName, url: siteUrl + path, mainEntity: person },
+      {
+        '@type': 'ProfilePage', name: siteName, url: siteUrl + path,
+        primaryImageOfPage: portraitUrl, mainEntity: person,
+      },
     ],
   }} />
 }

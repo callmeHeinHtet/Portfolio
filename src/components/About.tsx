@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { FiArrowUpRight, FiDownload, FiPlus } from 'react-icons/fi'
 import type { Project } from '@/data/projects'
+import { portrait, siteName } from '@/lib/site'
 import { ProjectVisual } from './CaseStudyModal'
 import { StudyLink } from './CaseStudies'
 import HiddenCat from './play/HiddenCat'
@@ -73,8 +74,7 @@ export default function About({ projects }: { projects: Project[] }) {
         <div className={styles.stack} data-toy="art" data-platform="">
           <div className={styles.photo}>
             <HiddenCat />
-            <Image src="/images/profile.webp" alt="Hein Htet Soe" width={800} height={1071}
-              sizes="(max-width: 760px) 62vw, 385px" />
+            <Image {...portrait} alt={siteName} unoptimized />
             <span className={styles.signature}>Hein Htet Soe</span>
             <Flower className={styles.sticker} />
             <svg className={styles.rays} viewBox="0 0 70 74" fill="none" aria-hidden>
