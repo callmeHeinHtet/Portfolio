@@ -24,7 +24,7 @@
 .explainer details p { font-size: 1rem; }
 .explainer summary {
   display: flex; align-items: center; gap: 9px; width: max-content; list-style: none;
-  font-size: 1.05rem; color: var(--blue); font-weight: 680; cursor: pointer; min-height: 40px;
+  font-size: 1.05rem; color: var(--blue); font-weight: 680; cursor: var(--cursor-hand); min-height: 40px;
 }
 .explainer summary::-webkit-details-marker { display: none; }
 .explainer summary::after { content: '+'; font-size: 1.4em; }

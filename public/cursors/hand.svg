@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12.8 25C11.1 22.4 8 21.4 5.1 18.4C2.2 15.4 5.4 12.2 8.8 14.7L11 16.3L8.8 7.3C8 3.3 12.3 2.9 13.3 6.6L15 12.6C15.1 9.2 18.8 9 19.7 12.3C20 9.8 23.2 10.2 24 12.9Q26 11.1 27.3 14.8C29.1 20.5 26.2 22.9 25.2 25.1Z" stroke="#faf9f3" fill="#faf9f3" stroke-width="4.05"/>
+  <path d="M12.8 25C11.1 22.4 8 21.4 5.1 18.4C2.2 15.4 5.4 12.2 8.8 14.7L11 16.3L8.8 7.3C8 3.3 12.3 2.9 13.3 6.6L15 12.6C15.1 9.2 18.8 9 19.7 12.3C20 9.8 23.2 10.2 24 12.9Q26 11.1 27.3 14.8C29.1 20.5 26.2 22.9 25.2 25.1Z" stroke="#171711" fill="#faf9f3" stroke-width="1.7"/>
+  <path d="M15 12.1L15.5 14.4M19.6 12L20.1 14.2M24 12.9L24.2 14.8M11.1 16.5L12.3 17.7" stroke="#171711" fill="none" stroke-width="1.25"/>
+  <path d="M11.5 25Q18.5 23.5 25.9 23.7L26.4 28.4L12 30Z" stroke="#faf9f3" fill="#faf9f3" stroke-width="3.85"/>
+  <path d="M11.5 25Q18.5 23.5 25.9 23.7L26.4 28.4L12 30Z" stroke="#171711" fill="#2946f6" stroke-width="1.5"/>
+  <path d="M22.9 26.3l.1.35" stroke="#ffdb37" fill="none" stroke-width="1.6"/>
+  <path d="M3 9l2.2.5" stroke="#faf9f3" fill="none" stroke-width="3.3"/>
+  <path d="M3 9l2.2.5" stroke="#171711" fill="none" stroke-width="1.75"/>
+  <path d="M3.8 3.5l1.9 1.7" stroke="#faf9f3" fill="none" stroke-width="3.3"/>
+  <path d="M3.8 3.5l1.9 1.7" stroke="#171711" fill="none" stroke-width="1.75"/>
+  <path d="M16.6 5.1l1.8-2.3" stroke="#faf9f3" fill="none" stroke-width="3.3"/>
+  <path d="M16.6 5.1l1.8-2.3" stroke="#171711" fill="none" stroke-width="1.75"/>
+</svg>

@@ -47,7 +47,7 @@
 
 .pad > svg {
   touch-action: none;
-  cursor: crosshair;
+  cursor: var(--cursor-pencil);
   color: var(--blue);
 }
 
@@ -151,7 +151,6 @@
   color: #fff;
   border: 2px solid var(--ink);
   border-radius: 30px;
-  cursor: pointer;
 }
 
 .actions .clear {

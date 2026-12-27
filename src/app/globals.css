@@ -7,6 +7,8 @@
   --line: #dcdcd2;
   --blue: #2946f6;
   --yellow: #ffdb37;
+  --cursor-hand: pointer;
+  --cursor-pencil: crosshair;
   --display: 'Bricolage Grotesque Variable', sans-serif;
   --sans: 'DM Sans Variable', sans-serif;
   --hand: 'Caveat Variable', cursive;
@@ -14,6 +16,16 @@
   --ease-paper: cubic-bezier(.2,.8,.2,1);
 }
 html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    /* Hotspots sit at the arrow tip, fingertip and pencil nib in the 32px SVGs. */
+    cursor: url('/cursors/arrow.svg') 2 2, auto;
+    --cursor-hand: url('/cursors/hand.svg') 10 5, pointer;
+    --cursor-pencil: url('/cursors/pencil.svg') 2 30, crosshair;
+  }
+  a[href], button, summary, select, input[type="radio"] { cursor: var(--cursor-hand); }
+  input:not([type]), input[type="email"], textarea, pre, code { cursor: text; }
+}
 body {
   font: 450 1rem/1.5 var(--sans);
   letter-spacing: -.018em;

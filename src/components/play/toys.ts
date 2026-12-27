@@ -18,7 +18,7 @@ html[data-toy-mode] [data-toy] {
   -webkit-touch-callout: none;
 }
 html[data-toy-mode] [data-toy][data-held] { cursor: grabbing; z-index: 12; }
-html[data-toy-mode] [data-toy] [data-play-control] { cursor: pointer; }
+html[data-toy-mode] [data-toy] [data-play-control] { cursor: var(--cursor-hand); }
 [data-toy][data-moved] {
   translate: var(--toy-offset); rotate: var(--toy-angle); scale: var(--toy-scale);
   transform-origin: center; transition: none; z-index: 5;

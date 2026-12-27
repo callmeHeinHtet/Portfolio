@@ -12,7 +12,7 @@
   pointer-events: all;
   touch-action: none;
   user-select: none;
-  cursor: crosshair;
+  cursor: var(--cursor-pencil);
 }
 .palette {
   position: fixed;

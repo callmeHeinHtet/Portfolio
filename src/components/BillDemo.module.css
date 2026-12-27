@@ -91,7 +91,7 @@
 .result .row { margin-top: 4px; flex-wrap: wrap; }
 .result strong.row { margin-top: 10px; font-size: 1.12rem; }
 .response { margin-top: 10px; font-size: .9rem; }
-.response summary { cursor: pointer; padding: 5px 0; color: var(--blue); }
+.response summary { cursor: var(--cursor-hand); padding: 5px 0; color: var(--blue); }
 .response pre {
   padding: 12px;
   border-radius: 8px;
