@@ -73,9 +73,9 @@ function Character({ pixel, returning, toggle }: { pixel: boolean; returning: bo
       }}
       aria-pressed={pixel} aria-busy={returning} aria-label={pixel ? 'Call mini Hein back' : 'Let mini Hein out'}>
       <span className="art">
-        <Image src="/images/hein-sketch.webp" priority unoptimized width={1254} height={1254}
+        <Image src="/images/hein-sketch-centered.webp" priority unoptimized width={1254} height={1254}
           className="sketch" alt="Hein in a blue hoodie coding on his laptop" />
-        <Image src="/images/hein-pixel.webp" loading="eager" unoptimized width={1254} height={1254}
+        <Image src="/images/hein-pixel-centered.webp" loading="eager" unoptimized width={1254} height={1254}
           className="pixel-art" alt="" />
         <span className="laptop-target" aria-hidden />
       </span>

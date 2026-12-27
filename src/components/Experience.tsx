@@ -89,8 +89,8 @@ export default function Experience() {
           <span className={styles.card} data-platform="">
             <span id="intern-face" className={styles.front} aria-hidden={flipped}>
               <span className={styles.portrait}>
-                <Image src="/images/hein-sketch.webp" alt="" width={1254} height={1254} unoptimized />
-                <Image src="/images/hein-pixel.webp" alt="" width={1254} height={1254} unoptimized />
+                <Image src="/images/hein-sketch-centered.webp" alt="" width={1254} height={1254} unoptimized />
+                <Image src="/images/hein-pixel-centered.webp" alt="" width={1254} height={1254} unoptimized />
               </span>
               <strong>Hein Htet Soe</strong>
               <span>TBS Marketing · Intern</span>
