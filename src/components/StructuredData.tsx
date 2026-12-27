@@ -9,7 +9,7 @@ const person = {
   '@type': 'Person',
   '@id': siteUrl + '/#person',
   name: siteName,
-  url: siteUrl,
+  url: siteUrl + '/about',
   jobTitle: 'Full-stack Developer',
   description: bio,
   image: siteUrl + '/images/profile.webp',
@@ -23,11 +23,11 @@ function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
 }
 
-export function ProfileData() {
+export function ProfileData({ path = '/' }: { path?: '/' | '/about' }) {
   return <JsonLd data={{
     '@graph': [
       { '@type': 'WebSite', name: siteName, url: siteUrl, author: { '@id': person['@id'] } },
-      { '@type': 'ProfilePage', name: siteName, url: siteUrl, mainEntity: person },
+      { '@type': 'ProfilePage', name: siteName, url: siteUrl + path, mainEntity: person },
     ],
   }} />
 }

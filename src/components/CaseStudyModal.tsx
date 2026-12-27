@@ -131,7 +131,7 @@ export function CaseStudy({ project, initialIndex = 0, onClose }: Props) {
       <div className={styles.detail}>
         {!onClose && <>
           <h1>{project.title}</h1>
-          <p className={styles.byline}>By <a href="/#about" rel="author">{siteName}</a></p>
+          <p className={styles.byline}>By <a href="/about" rel="author">{siteName}</a></p>
         </>}
         <div className={styles.intro}>
           <div>

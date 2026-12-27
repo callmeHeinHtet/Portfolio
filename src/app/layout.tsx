@@ -8,7 +8,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  authors: [{ name: siteName, url: siteUrl }],
+  authors: [{ name: siteName, url: siteUrl + '/about' }],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -67,6 +67,7 @@ export default function About({ projects }: { projects: Project[] }) {
           <p>I like building web and mobile apps for busy teams. I share a working prototype early and watch where people pause. I’ll happily spend an afternoon turning <span className={styles.taps}>three taps into one<svg className="ink-trace" viewBox="0 0 174 12" preserveAspectRatio="none" aria-hidden>
             <path pathLength="1" d="M3 8Q74-2 170 5L109 9" />
           </svg></span>.</p>
+          <a className={styles.bioLink} href="/about">More about me <FiArrowUpRight aria-hidden /></a>
         </div>
 
         <div className={styles.stack} data-toy="art" data-platform="">

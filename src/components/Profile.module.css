@@ -10,6 +10,8 @@
   align-items: start;
 }
 .intro { grid-area: intro; }
+.bioLink { display: inline-flex; align-items: center; gap: .35em; color: var(--blue); font-weight: 720; margin-bottom: 1.75rem; }
+.bioLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 .intro h2 { width: fit-content; }
 .intro h2 span { position: relative; }
 .intro h2 svg, .rays, .sketch {

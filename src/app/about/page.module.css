@@ -1,0 +1,110 @@
+.page {
+  width: min(87.5%, 1120px);
+  margin-inline: auto;
+  font-size: clamp(1.025rem, 1.43vw, 1.2rem);
+  line-height: 1.6;
+}
+.header, .header nav, .actions, .links, .photo figcaption {
+  display: flex;
+  align-items: center;
+}
+.header { justify-content: space-between; min-height: var(--nav-height); }
+.header nav { gap: clamp(16px, 3vw, 42px); font-size: 1rem; font-weight: 650; }
+.header nav a[aria-current], .header nav a:not(:global(.pill)):hover { color: var(--blue); }
+.hero {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 8%;
+  padding-block: clamp(44px, 5vw, 84px) clamp(80px, 8vw, 128px);
+}
+.hello, .photo figcaption { color: var(--blue); font: 700 clamp(1.5rem, 2.6vw, 2.2rem)/1.2 var(--hand); }
+.hello { width: fit-content; transform: rotate(-5deg); }
+.hero h1 {
+  font: 820 clamp(3.2rem, 6.9vw, 5.6rem)/1 var(--display);
+  letter-spacing: -.035em;
+  margin: .12em 0 .44em -.04em;
+}
+.hero h1 span { position: relative; color: var(--blue); }
+.hero h1 svg {
+  position: absolute;
+  width: 108%;
+  left: -3%;
+  bottom: -.04em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lead { font-size: clamp(1.28rem, 2vw, 1.64rem); line-height: 1.36; margin-bottom: .75em; }
+.lead strong { font-weight: 750; }
+.actions, .links { flex-wrap: wrap; gap: 12px 1.5em; font-weight: 690; }
+.actions { margin-top: 1.75em; font-size: 1rem; }
+.actions a, .links a, .badges a { display: inline-flex; gap: .45em; align-items: center; min-height: 44px; }
+.actions a:last-child:hover, .chapter a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.photo {
+  position: relative;
+  width: min(90%, 360px);
+  justify-self: center;
+  padding: 4% 4% 2%;
+  background: white;
+  border: 2px solid;
+  border-radius: 5px;
+  box-shadow: 5px 6px var(--ink);
+  transform: rotate(4deg);
+}
+.photo::before {
+  content: '';
+  position: absolute;
+  top: -4%;
+  left: 30%;
+  width: 40%;
+  height: 9%;
+  background: var(--yellow);
+  opacity: .9;
+  transform: rotate(-10deg);
+}
+.photo img { width: 100%; aspect-ratio: 7 / 8; object-fit: cover; object-position: 50% 7%; }
+.photo figcaption { justify-content: center; gap: .25em; font-size: clamp(1.3rem, 2.2vw, 1.85rem); padding-top: .35em; }
+.photo figcaption svg { font-size: .74em; }
+.flower { position: absolute; width: 24%; right: -10%; bottom: 8%; color: var(--blue); transform: rotate(12deg); }
+.chapter {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 1.75rem;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(42px, 5.25vw, 74px);
+}
+.chapter h2, .chapter h3 { font: 780 clamp(1.5rem, 2.2vw, 1.95rem)/1.13 var(--display); letter-spacing: -.035em; }
+.chapter h2 {
+  width: fit-content;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  background: linear-gradient(-2deg, transparent 12%, var(--yellow) 13% 35%, transparent 36%);
+}
+.chapter h3:not(:first-child) { margin-top: 1.65em; }
+.place { color: var(--muted); margin: .42em 0 .85em; font-size: .93em; }
+.chapter a { color: var(--blue); font-weight: 680; }
+.chapter p a, .hero p a { text-decoration: underline; text-underline-offset: 3px; }
+.hero p a:hover { color: var(--blue); }
+.chapter p + .links, .badges { margin-top: .85em; }
+.badges a { display: flex; gap: .8em; padding-block: .55em; line-height: 1.3; }
+.badges li + li { border-top: 1px solid var(--line); }
+.badges img, .badges svg { flex: none; }
+.badges svg { margin-left: auto; }
+@media (max-width: 760px) {
+  .hero, .chapter { grid-template-columns: 1fr; }
+  .hero { gap: 54px; padding-block: 32px 64px; }
+  .hero h1 { font-size: min(11.6vw, 5.3rem); }
+  .photo { width: min(74%, 300px); padding: 3% 3% 1.5%; }
+  .photo figcaption { font-size: clamp(1.1rem, 5.35vw, 1.5rem); }
+  .header nav { font-size: .94rem; }
+  .header nav a:global(.pill) { font-size: .92rem; padding-inline: 1em; min-height: 42px; }
+  .links { gap: .2em 1.15em; }
+  .actions { gap: .5em 1em; font-size: .92rem; }
+  .actions a:global(.pill) { font-size: inherit; padding-inline: 1.12em; }
+}
+@media (max-width: 430px) {
+  .header nav a[aria-current] { display: none; }
+}
