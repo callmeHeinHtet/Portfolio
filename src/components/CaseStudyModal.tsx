@@ -129,7 +129,10 @@ export function CaseStudy({ project, initialIndex = 0, onClose }: Props) {
         {onClose && <button className={styles.close} type="button" onClick={onClose} aria-label="Close project"><FiX aria-hidden /></button>}
       </header>
       <div className={styles.detail}>
-        {!onClose && <h1>{project.title}</h1>}
+        {!onClose && <>
+          <h1>{project.title}</h1>
+          <p className={styles.byline}>By <a href="/#about" rel="author">{siteName}</a></p>
+        </>}
         <div className={styles.intro}>
           <div>
             <p>{project.longDescription}</p>

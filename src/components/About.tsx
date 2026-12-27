@@ -63,7 +63,7 @@ export default function About({ projects }: { projects: Project[] }) {
               <path pathLength="1" d="M112 12C72-4 3 18 5 56s91 40 116 2C144 23 101 3 61 11" />
             </svg></span>
           </h2>
-          <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer based in Bangkok. I studied ICT at Rangsit University.</p>
+          <p>I’m <strong>Hein Htet Soe</strong>, a full-stack developer based in Bangkok, Thailand. I earned my bachelor’s degree in Information and Communication Technology at Rangsit University.</p>
           <p>I like building web and mobile apps for busy teams. I share a working prototype early and watch where people pause. I’ll happily spend an afternoon turning <span className={styles.taps}>three taps into one<svg className="ink-trace" viewBox="0 0 174 12" preserveAspectRatio="none" aria-hidden>
             <path pathLength="1" d="M3 8Q74-2 170 5L109 9" />
           </svg></span>.</p>

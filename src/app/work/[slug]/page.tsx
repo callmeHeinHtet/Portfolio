@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { CaseStudy } from '@/components/CaseStudyModal'
+import { CaseStudyData } from '@/components/StructuredData'
 import { SampleStay } from '@/components/Room204'
 import { projects, studyPath } from '@/data/projects'
 import { pageMetadata, siteName } from '@/lib/site'
@@ -20,10 +21,12 @@ export function generateMetadata({ params }: Props) {
 }
 
 export default function ProjectPage({ params }: Props) {
+  const project = getProject(params.slug)
   return (
     <main>
+      <CaseStudyData project={project} />
       <SampleStay>
-        <CaseStudy project={getProject(params.slug)} />
+        <CaseStudy project={project} />
       </SampleStay>
     </main>
   )

@@ -128,7 +128,7 @@ export default function Hero({ awake, returning, playing, play, recall }: Props)
               </span>{' '}
               <KineticTitle playing={playing} />
             </h1>
-            <p className="intro">I’m a <strong>full-stack developer</strong> in Bangkok. I’ve built and deployed software that handles real bookings, orders, and payments for businesses in Myanmar.</p>
+            <p className="intro">I’m a <strong>full-stack developer</strong> in Bangkok. I built the booking system for Aung Naing Thu Hotel in Myanmar and RestroFlow for the restaurant next door.</p>
             <div className="hero-actions">
               <a className="pill primary work-link" href="#projects">See my work <FiArrowDown aria-hidden /></a>
               <button type="button" className="play-link" onClick={play}>

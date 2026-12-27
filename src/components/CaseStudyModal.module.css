@@ -7,8 +7,11 @@
   font: 800 clamp(2.65rem, 6.2vw, 5rem)/1 var(--display);
   letter-spacing: -.04em;
   text-wrap: balance;
-  margin-bottom: .45em;
+  margin-bottom: .2em;
 }
+.byline { margin-bottom: 1.25rem; }
+.byline a { color: var(--blue); font-weight: 690; }
+.byline a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dialog {
   position: fixed;
   inset: 0;
