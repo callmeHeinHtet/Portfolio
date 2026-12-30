@@ -61,6 +61,7 @@ export default function SkillBadges() {
   const [selected, setSelected] = useState(featured[0])
   const [showAll, setShowAll] = useState(false)
   if (!selected) return null
+  const action = selected.detailsOnly ? 'Badge details' : 'Verify badge'
 
   return (
     <section id="badges" className={`wrap ${styles.badges}`} aria-labelledby="badges-title">
@@ -91,8 +92,8 @@ export default function SkillBadges() {
           <p>{selected.description}</p>
           <div className={styles.actions}>
             <a className="pill primary" href={selected.url} target="_blank" rel="noopener noreferrer"
-              aria-label={`Verify badge for ${selected.title}`}>
-              Verify badge <FiArrowUpRight aria-hidden />
+              aria-label={`${action} for ${selected.title}`}>
+              {action} <FiArrowUpRight aria-hidden />
             </a>
             <span>Earned <EarnedDate date={selected.earned} /></span>
           </div>

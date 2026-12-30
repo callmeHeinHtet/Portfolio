@@ -8,10 +8,21 @@ export interface Badge {
   image: string
   sticker?: string
   url: string
+  detailsOnly?: boolean
 }
 
 // Keep the newest awards first. The showcase uses the first five.
 export const badges: Badge[] = [
+  {
+    name: 'AWS',
+    title: 'AWS Knowledge: Cloud Essentials - Training Badge',
+    description: 'For AWS Cloud Essentials, I compared compute, storage and database services and learned how AWS and customers share security responsibilities.',
+    earned: '2026-12-30',
+    image: '/images/aws-cloud-essentials.png',
+    sticker: '/images/aws-sticker.svg',
+    url: 'https://www.credly.com/org/amazon-web-services/badge/aws-knowledge-cloud-essentials-training-badge',
+    detailsOnly: true,
+  },
   {
     name: 'Hosting',
     title: 'Build a Website on Google Cloud',

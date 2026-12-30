@@ -37,6 +37,10 @@
   box-shadow: 4px 5px var(--ink);
   background: white;
 }
+.award img {
+  aspect-ratio: 1000 / 666;
+  object-fit: contain;
+}
 .award::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: var(--blue);

@@ -70,11 +70,11 @@ export default function AboutPage() {
             <h3>Rangsit University</h3>
             <p className={styles.place}>Bachelor’s degree in Information and Communication Technology · 2026</p>
             <p>My <a href={studyPath('rsu-library')}>RSU Library project</a> helps students ask questions in Thai or English. The assistant remembers the previous question, so students can follow up without starting over.</p>
-            <h3>Google Cloud skill badges</h3>
+            <h3>AWS and Google Cloud badges</h3>
             <ul className={styles.badges}>
               {badges.map(badge => (
                 <li key={badge.url}>
-                  <a href={badge.url}>
+                  <a href={badge.url} aria-label={badge.detailsOnly ? `${badge.title} (badge details)` : undefined}>
                     {badge.sticker && <Image src={badge.sticker} alt="" width={46} height={46} unoptimized />}
                     {badge.title} <FiArrowUpRight aria-hidden />
                   </a>
